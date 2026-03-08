@@ -1,0 +1,14 @@
+INFO:__main__:Æô¶¯ÇåÀíÍê³É£¬¹²ÇåÀí 0 ¸ö¾ÉÁÙÊ±ÎÄ¼ş
+[INFO] Sentry not configured, skipping
+Æô¶¯Excel¹¤¾ßÏä·şÎñ...
+·şÎñµØÖ·: http://localhost:8765
+½¡¿µ¼ì²é: http://localhost:8765/health
+PrometheusÖ¸±ê: http://localhost:8765/metrics
+ÁÙÊ±ÎÄ¼şÇåÀíÏß³ÌÒÑÆô¶¯ (Ã¿Ğ¡Ê±ÇåÀíÒ»´Î)
+ * Serving Flask app 'server_v2'
+ * Debug mode: off
+INFO:werkzeug:[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8765
+ * Running on http://192.168.137.157:8765
+INFO:werkzeug:[33mPress CTRL+C to quit[0m

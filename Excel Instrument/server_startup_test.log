@@ -1,0 +1,46 @@
+INFO:__main__:∆Ù∂Ø«Â¿ÌÕÍ≥…£¨π≤«Â¿Ì 0 ∏ˆæ…¡Ÿ ±Œƒº˛
+[INFO] Sentry not configured, skipping
+∆Ù∂ØExcelπ§æﬂœ‰∑˛ŒÒ...
+∑˛ŒÒµÿ÷∑: http://localhost:8765
+Ω°øµºÏ≤È: http://localhost:8765/health
+Prometheus÷∏±Í: http://localhost:8765/metrics
+¡Ÿ ±Œƒº˛«Â¿Ìœﬂ≥Ã“—∆Ù∂Ø (√ø–° ±«Â¿Ì“ª¥Œ)
+ * Serving Flask app 'server_v2'
+ * Debug mode: off
+INFO:werkzeug:[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8765
+ * Running on http://192.168.137.157:8765
+INFO:werkzeug:[33mPress CTRL+C to quit[0m
+INFO:werkzeug:127.0.0.1 - - [05/Jan/2026 02:33:24] "GET /health HTTP/1.1" 200 -
+ERROR:__main__:Œ¥¥¶¿Ìµƒ“Ï≥£: FileNotFoundError: [WinError 3] œµÕ≥’“≤ªµΩ÷∏∂®µƒ¬∑æ∂°£: 'c:\\Users\\Administrator\\Desktop\\Excel Instrument 2.7.10.3 (2) (2)\\Excel Instrument\\api/status' | URL: http://localhost:8765/api/status
+Traceback (most recent call last):
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\flask\app.py", line 1484, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\flask\app.py", line 1469, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)
+  File "c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\server_v2.py", line 75, in serve_static
+    return send_file(path)
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\flask\helpers.py", line 504, in send_file
+    return werkzeug.utils.send_file(  # type: ignore[return-value]
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\werkzeug\utils.py", line 421, in send_file
+    stat = os.stat(path)
+FileNotFoundError: [WinError 3] œµÕ≥’“≤ªµΩ÷∏∂®µƒ¬∑æ∂°£: 'c:\\Users\\Administrator\\Desktop\\Excel Instrument 2.7.10.3 (2) (2)\\Excel Instrument\\api/status'
+INFO:werkzeug:127.0.0.1 - - [05/Jan/2026 02:33:24] "[35m[1mGET /api/status HTTP/1.1[0m" 500 -
+INFO:__main__:=== ø™ º¥¶¿ÌExcel±≥æ∞ÃÌº”«Î«Û ===
+INFO:werkzeug:127.0.0.1 - - [05/Jan/2026 02:33:47] "[31m[1mPOST /add-background HTTP/1.1[0m" 400 -
+INFO:werkzeug:127.0.0.1 - - [05/Jan/2026 02:34:00] "GET /function_pages/watermark/remove_modify_background.html HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [05/Jan/2026 02:34:03] "HEAD /function_pages/watermark/remove_modify_background.html HTTP/1.1" 200 -
+INFO:werkzeug:127.0.0.1 - - [05/Jan/2026 02:34:03] "GET /function_pages/watermark/remove_modify_background.html HTTP/1.1" 200 -
+INFO:__main__:=== ø™ º¥¶¿ÌExcelÀÆ”°≤Â»Î«Î«Û ===
+INFO:werkzeug:127.0.0.1 - - [05/Jan/2026 02:34:32] "[31m[1mPOST /insert-watermark HTTP/1.1[0m" 400 -
+INFO:__main__:=== ø™ º¥¶¿Ì Excel ÀÆ”°«Î«Û ===
+WARNING:__main__:«Î«Û÷–√ª”–Œƒº˛≤ø∑÷
+INFO:werkzeug:127.0.0.1 - - [05/Jan/2026 02:34:33] "[31m[1mPOST /add-watermark HTTP/1.1[0m" 400 -
+INFO:werkzeug:127.0.0.1 - - [05/Jan/2026 02:34:33] "GET /health HTTP/1.1" 200 -
+INFO:__main__:=== ø™ º¥¶¿ÌExcelÀÆ”°≤Â»Î«Î«Û ===
+INFO:werkzeug:127.0.0.1 - - [05/Jan/2026 02:36:08] "[31m[1mPOST /insert-watermark HTTP/1.1[0m" 400 -
+INFO:__main__:=== ø™ º¥¶¿Ì Excel ÀÆ”°«Î«Û ===
+WARNING:__main__:«Î«Û÷–√ª”–Œƒº˛≤ø∑÷
+INFO:werkzeug:127.0.0.1 - - [05/Jan/2026 02:36:08] "[31m[1mPOST /add-watermark HTTP/1.1[0m" 400 -
+INFO:werkzeug:127.0.0.1 - - [05/Jan/2026 02:36:09] "GET /health HTTP/1.1" 200 -

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel工具箱</title>
+    <link rel="stylesheet" href="src/css/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 搜索框导航栏 -->
+        <header class="search-navbar">
+            <div class="logo-container">
+                <div class="logo">Excel工具箱</div>
+                <div class="subtitle">Instrument</div>
+            </div>
+            <span class="version">Excel工具箱v0.13.0</span>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索功能...">
+                <button id="searchBtn">搜索</button>
+            </div>
+            <div class="user-actions">
+                <button class="auth-btn" id="authBtn">登录/注册</button>
+                <button class="icon-btn" id="messageBtn">💬</button>
+                <button class="icon-btn" id="settingsBtn">⚙️</button>
+            </div>
+            <div class="window-controls">
+                <button class="window-btn" id="minimizeBtn">-</button>
+                <button class="window-btn" id="maximizeBtn">□</button>
+                <button class="window-btn" id="closeBtn">×</button>
+            </div>
+        </header>
+        
+        <div class="container">
+            <div class="main-content">
+                <!-- 工具导航栏 -->
+                <nav class="tool-nav">
+                    <ul>
+                        <li class="tool-item active">Excel工具</li>
+                    </ul>
+                </nav>
+                
+                <div class="content-wrapper">
+                    <!-- 功能分类导航区 -->
+                    <nav class="category-nav">
+                        <ul>
+                            <li class="category-item active" data-category="all">全部</li>
+                            <li class="category-item" data-category="content">文件内容</li>
+                            <li class="category-item" data-category="conversion">格式转换</li>
+                            <li class="category-item" data-category="headerfooter">页眉页脚</li>
+                            <li class="category-item" data-category="watermark">文件水印</li>
+                            <li class="category-item" data-category="merge">合并拆分</li>
+                            <li class="category-item" data-category="worksheet">工作表处理</li>
+                            <li class="category-item" data-category="extract">数据提取</li>
+                            <li class="category-item" data-category="property">文件属性</li>
+                        </ul>
+                    </nav>
+                    
+                    <!-- 功能分类展示栏 -->
+                    <main class="content-area">
+                        <!-- 文件内容分类 -->
+                        <div class="category-section" data-category="content">
+                            <h2 class="category-title"><span>文件内容</span></h2>
+                            <div class="function-grid">
+                                <div class="function-card" data-category="content" onclick="goToMainPage('按规则修改Excel内容', 'content')">
+                                    <h3>按规则修改Excel内容</h3>
+                                    <p>用于批量在Excel文档中查找并替换/删除相关内容，可以按指定内容进行精确查找，也可以使用[正则表达式]进行模糊查找</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('按规则修改Excel内容', 'content')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="content" onclick="goToMainPage('导入Excel规则修改Excel内容', 'content')">
+                                    <h3>导入Excel规则修改Excel内容</h3>
+                                    <p>当不同的Excel文档有不同的修改规则的时候，可以在Excel中整理好要修改的Excel文件路径及修改规则，然后导入软件进行批量修改</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('导入Excel规则修改Excel内容', 'content')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="content" onclick="goToMainPage('根据模板生成Excel文档', 'content')">
+                                    <h3>根据模板生成Excel文档</h3>
+                                    <p>根据指定的Excel模板生成新的Excel文档</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('根据模板生成Excel文档', 'content')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="content" onclick="goToMainPage('替换Excel中的图片', 'content')">
+                                    <h3>替换Excel中的图片</h3>
+                                    <p>将Excel文档中的指定图片替换为新的图片</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('替换Excel中的图片', 'content')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="content" onclick="goToMainPage('删除Excel中的图片', 'content')">
+                                    <h3>删除Excel中的图片</h3>
+                                    <p>删除Excel文档中的所有或指定图片</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('删除Excel中的图片', 'content')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="content" onclick="goToMainPage('删除Excel空白内容', 'content')">
+                                    <h3>删除Excel空白内容</h3>
+                                    <p>删除Excel文档中的空白单元格、空白行和空白列</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('删除Excel空白内容', 'content')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="content" onclick="goToMainPage('删除Excel公式', 'content')">
+                                    <h3>删除Excel公式</h3>
+                                    <p>删除Excel文档中的所有公式，保留计算结果</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('删除Excel公式', 'content')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="content" onclick="goToMainPage('删除Excel重复行', 'content')">
+                                    <h3>删除Excel重复行</h3>
+                                    <p>删除Excel文档中的重复行，保留唯一数据</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('删除Excel重复行', 'content')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="content" onclick="goToMainPage('Excel中图片地址转为图片', 'content')">
+                                    <h3>Excel中图片地址转为图片</h3>
+                                    <p>将Excel文档中的图片URL地址转换为实际图片</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('Excel中图片地址转为图片', 'content')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="content" onclick="goToMainPage('删除Excel中的宏', 'content')">
+                                    <h3>删除Excel中的宏</h3>
+                                    <p>删除Excel文档中的宏和VBA代码</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('删除Excel中的宏', 'content')">教程</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 格式转换分类 -->
+                        <div class="category-section" data-category="conversion">
+                            <h2 class="category-title"><span>格式转换</span></h2>
+                            <div class="function-grid">
+                                <div class="function-card" data-category="conversion" onclick="goToMainPage('Excel转换为其它格式', 'conversion')">
+                                    <h3>Excel转换为其它格式</h3>
+                                    <p>将Excel文档转换为多种不同格式文件</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('Excel转换为其它格式', 'conversion')">教程</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 页眉页脚分类 -->
+                        <div class="category-section" data-category="headerfooter">
+                            <h2 class="category-title"><span>页眉页脚</span></h2>
+                            <div class="function-grid">
+                                <div class="function-card" data-category="headerfooter" onclick="goToMainPage('Excel设置页眉页脚', 'headerfooter')">
+                                    <h3>Excel设置页眉页脚</h3>
+                                    <p>Excel设置页眉页脚</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('Excel设置页眉页脚', 'headerfooter')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="headerfooter" onclick="goToMainPage('Excel删除页眉页脚', 'headerfooter')">
+                                    <h3>Excel删除页眉页脚</h3>
+                                    <p>Excel删除页眉页脚</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('Excel删除页眉页脚', 'headerfooter')">教程</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 文件水印分类 -->
+                        <div class="category-section" data-category="watermark">
+                            <h2 class="category-title"><span>文件水印</span></h2>
+                            <div class="function-grid">
+                                <div class="function-card" data-category="watermark" onclick="goToMainPage('Excel添加水印', 'watermark')">
+                                    <h3>Excel添加水印</h3>
+                                    <p>Excel添加水印</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('Excel添加水印', 'watermark')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="watermark" onclick="goToMainPage('Excel中的图片添加水印', 'watermark')">
+                                    <h3>Excel中的图片添加水印</h3>
+                                    <p>真正为Excel文件中的图片添加水印，支持批量处理和多种水印样式</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('Excel中的图片添加水印', 'watermark')">使用</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="watermark" onclick="goToMainPage('删除或修改Excel背景图片', 'watermark')">
+                                    <h3>删除或修改Excel背景图片</h3>
+                                    <p>删除或修改Excel背景图片</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('删除或修改Excel背景图片', 'watermark')">教程</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 合并拆分分类 -->
+                        <div class="category-section" data-category="merge">
+                            <h2 class="category-title"><span>合并拆分</span></h2>
+                            <div class="function-grid">
+                                <div class="function-card" data-category="merge" onclick="goToMainPage('Excel拆分成多个文件', 'merge')">
+                                    <h3>Excel拆分成多个文件</h3>
+                                    <p>Excel拆分成多个文件</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('Excel拆分成多个文件', 'merge')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="merge" onclick="goToMainPage('Excel合并成单个文件', 'merge')">
+                                    <h3>Excel合并成单个文件</h3>
+                                    <p>Excel合并成单个文件</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('Excel合并成单个文件', 'merge')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="merge" onclick="goToMainPage('CSV拆分成多个文件', 'merge')">
+                                    <h3>CSV拆分成多个文件</h3>
+                                    <p>CSV拆分成多个文件</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('CSV拆分成多个文件', 'merge')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="merge" onclick="goToMainPage('CSV合并成单个文件', 'merge')">
+                                    <h3>CSV合并成单个文件</h3>
+                                    <p>CSV合并成单个文件</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('CSV合并成单个文件', 'merge')">教程</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 工作表处理分类 -->
+                        <div class="category-section" data-category="worksheet">
+                            <h2 class="category-title"><span>工作表处理</span></h2>
+                            <div class="function-grid">
+                                <div class="function-card" data-category="worksheet" onclick="goToMainPage('删除或替换Excel的Sheet', 'worksheet')">
+                                    <h3>删除或替换Excel的Sheet</h3>
+                                    <p>删除或替换Excel的Sheet</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('删除或替换Excel的Sheet', 'worksheet')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="worksheet" onclick="goToMainPage('在Excel的指定位置插入Sheet', 'worksheet')">
+                                    <h3>在Excel的指定位置插入Sheet</h3>
+                                    <p>在Excel的指定位置插入Sheet</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('在Excel的指定位置插入Sheet', 'worksheet')">教程</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 数据提取分类 -->
+                        <div class="category-section" data-category="extract">
+                            <h2 class="category-title"><span>数据提取</span></h2>
+                            <div class="function-grid">
+                                <div class="function-card" data-category="extract" onclick="goToMainPage('提取Excel文档中的图片', 'extract')">
+                                    <h3>提取Excel文档中的图片</h3>
+                                    <p>提取Excel文档中的图片</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('提取Excel文档中的图片', 'extract')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="extract" onclick="goToMainPage('提取Excel中的指定内容', 'extract')">
+                                    <h3>提取Excel中的指定内容</h3>
+                                    <p>提取Excel中的指定内容</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('提取Excel中的指定内容', 'extract')">教程</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 文件属性分类 -->
+                        <div class="category-section" data-category="property">
+                            <h2 class="category-title"><span>文件属性</span></h2>
+                            <div class="function-grid">
+                                <div class="function-card" data-category="property" onclick="goToMainPage('清空Excel文档元数据', 'property')">
+                                    <h3>清空Excel文档元数据</h3>
+                                    <p>清空Excel文档元数据</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('清空Excel文档元数据', 'property')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="property" onclick="goToMainPage('修改Excel文档元数据', 'property')">
+                                    <h3>修改Excel文档元数据</h3>
+                                    <p>修改Excel文档元数据</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('修改Excel文档元数据', 'property')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="property" onclick="goToMainPage('添加或删除Excel保护', 'property')">
+                                    <h3>添加或删除Excel保护</h3>
+                                    <p>添加或删除Excel保护</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('添加或删除Excel保护', 'property')">教程</button>
+                                </div>
+                                
+                                <div class="function-card" data-category="property" onclick="goToMainPage('Excel优化与压缩', 'property')">
+                                    <h3>Excel优化与压缩</h3>
+                                    <p>Excel优化与压缩</p>
+                                    <button class="action-btn tutorial-btn" onclick="event.stopPropagation(); goToTutorial('Excel优化与压缩', 'property')">教程</button>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+        </div>
+    </div>
+
+    <!-- 登录弹窗 -->
+    <div id="loginModal" class="modal-overlay" style="display: none;">
+        <div class="modal-container" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>用户登录</h2>
+                <button class="modal-close-btn" onclick="closeAuthModal()">×</button>
+            </div>
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label for="loginEmail">邮箱</label>
+                    <input type="email" id="loginEmail" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">密码</label>
+                    <input type="password" id="loginPassword" name="password" required>
+                </div>
+                <button type="submit" class="modal-action-btn primary" style="width: 100%;">登录</button>
+                <p class="auth-switch" style="text-align: center; margin-top: 1rem;">
+                    还没有账号？<a href="#" onclick="event.preventDefault(); showRegisterModal()" style="color: #4285F4;">立即注册</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- 注册弹窗 -->
+    <div id="registerModal" class="modal-overlay" style="display: none;">
+        <div class="modal-container" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>用户注册</h2>
+                <button class="modal-close-btn" onclick="closeAuthModal()">×</button>
+            </div>
+            <form id="registerForm" class="auth-form">
+                <div class="form-group">
+                    <label for="registerEmail">邮箱</label>
+                    <input type="email" id="registerEmail" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerUsername">用户名</label>
+                    <input type="text" id="registerUsername" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">密码</label>
+                    <input type="password" id="registerPassword" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirmPassword">确认密码</label>
+                    <input type="password" id="registerConfirmPassword" name="confirm_password" required>
+                </div>
+                <button type="submit" class="modal-action-btn primary" style="width: 100%;">注册</button>
+                <p class="auth-switch" style="text-align: center; margin-top: 1rem;">
+                    已有账号？<a href="#" onclick="event.preventDefault(); showLoginModal()" style="color: #4285F4;">立即登录</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .auth-form .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .auth-form label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .auth-form input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .auth-form input:focus {
+            outline: none;
+            border-color: #4285F4;
+            box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.1);
+        }
+
+        .auth-switch {
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+
+    <script src="src/js/config.js"></script>
+    <script src="src/js/main.js"></script>
+    <script>
+        // 认证功能
+        function showLoginModal() {
+            document.getElementById('loginModal').style.display = 'flex';
+            document.getElementById('registerModal').style.display = 'none';
+        }
+
+        function showRegisterModal() {
+            document.getElementById('loginModal').style.display = 'none';
+            document.getElementById('registerModal').style.display = 'flex';
+        }
+
+        function closeAuthModal() {
+            document.getElementById('loginModal').style.display = 'none';
+            document.getElementById('registerModal').style.display = 'none';
+        }
+
+        // 登录按钮点击事件
+        document.getElementById('authBtn').addEventListener('click', function() {
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                // 已登录，显示退出确认
+                if (confirm('确定要退出登录吗？')) {
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('authToken');
+                    Notification.show('已退出登录', 'info');
+                }
+            } else {
+                // 未登录，显示登录弹窗
+                showLoginModal();
+            }
+        });
+
+        // 登录表单提交
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(CONFIG.SERVER_URL + '/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || '登录失败');
+                }
+
+                // 保存用户信息
+                localStorage.setItem('currentUser', JSON.stringify(data.user));
+                localStorage.setItem('authToken', data.access_token);
+
+                Notification.show('登录成功！', 'success');
+                closeAuthModal();
+                updateAuthButton();
+
+            } catch (error) {
+                console.error('登录错误:', error);
+                Notification.show('登录失败: ' + error.message, 'error');
+            }
+        });
+
+        // 注册表单提交
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('registerEmail').value;
+            const username = document.getElementById('registerUsername').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+
+            if (password !== confirmPassword) {
+                Notification.show('两次输入的密码不一致', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(CONFIG.SERVER_URL + '/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, username, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || '注册失败');
+                }
+
+                Notification.show('注册成功！请登录', 'success');
+                showLoginModal();
+
+            } catch (error) {
+                console.error('注册错误:', error);
+                Notification.show('注册失败: ' + error.message, 'error');
+            }
+        });
+
+        // 更新登录按钮状态
+        function updateAuthButton() {
+            const authBtn = document.getElementById('authBtn');
+            const currentUser = localStorage.getItem('currentUser');
+
+            if (currentUser) {
+                const user = JSON.parse(currentUser);
+                authBtn.textContent = user.username || '已登录';
+            } else {
+                authBtn.textContent = '登录/注册';
+            }
+        }
+
+        // 页面加载时更新按钮状态
+        document.addEventListener('DOMContentLoaded', updateAuthButton);
+    </script>
+</body>
+</html>

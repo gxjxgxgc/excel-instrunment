@@ -1,0 +1,85 @@
+================================================================================
+开始打包 Excel Instrument
+================================================================================
+参数列表:
+  [0] pyinstaller
+  [1] --name=Excel_Instrument
+  [2] --onefile
+  [3] --noconsole
+  [4] --clean
+  [5] --noconfirm
+  [6] --add-data=C:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\index.html;.
+  [7] --add-data=C:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\tutorial.html;.
+  [8] --add-data=C:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\function_pages;function_pages
+  [9] --add-data=C:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\functions;functions
+  [10] --add-data=C:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\src;src
+  [11] --add-data=C:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\.env;.
+  [12] --add-data=C:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\config.py;.
+  [13] --add-data=C:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\instance;instance
+  [14] --hidden-import=flask
+  [15] --hidden-import=flask_cors
+  [16] --hidden-import=pandas
+  [17] --hidden-import=openpyxl
+  [18] --hidden-import=openpyxl.drawing.image
+  [19] --hidden-import=openpyxl.utils
+  [20] --hidden-import=docx
+  [21] --hidden-import=PIL
+  [22] --hidden-import=PIL.Image
+  [23] --hidden-import=PIL.ImageDraw
+  [24] --hidden-import=PIL.ImageFont
+  [25] --hidden-import=werkzeug.serving
+  [26] --hidden-import=bcrypt
+  [27] --hidden-import=flask_jwt_extended
+  [28] --hidden-import=flask_sqlalchemy
+  [29] --hidden-import=redis
+  [30] --hidden-import=celery
+  [31] --hidden-import=flask_caching
+  [32] --hidden-import=prometheus_client
+  [33] --hidden-import=prometheus_flask_exporter
+  [34] --hidden-import=sentry_sdk
+  [35] --hidden-import=auth.models
+  [36] --hidden-import=auth.routes
+  [37] --hidden-import=auth.utils
+  [38] --hidden-import=services
+  [39] --hidden-import=services.watermark_service
+  [40] --hidden-import=monitoring
+  [41] --hidden-import=config
+  [42] --exclude-module=tkinter
+  [43] --exclude-module=matplotlib
+  [44] --exclude-module=unittest
+  [45] --exclude-module=test
+  [46] --exclude-module=tests
+  [47] --exclude-module=pydoc
+  [48] C:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\server_launcher.py
+================================================================================
+打包失败，返回码: 1
+错误输出:
+565 INFO: PyInstaller: 6.17.0, contrib hooks: 2025.11
+566 INFO: Python: 3.10.19 (conda)
+578 INFO: Platform: Windows-10-10.0.19045-SP0
+578 INFO: Python environment: D:\JetBrains\pycharm2024\anaconda3
+579 INFO: wrote C:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\Excel_Instrument.spec
+582 INFO: Removing temporary files and cleaning cache in C:\Users\Administrator\AppData\Local\pyinstaller
+Traceback (most recent call last):
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "D:\JetBrains\pycharm2024\anaconda3\Scripts\pyinstaller.exe\__main__.py", line 7, in <module>
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\PyInstaller\__main__.py", line 231, in _console_script_run
+    run()
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\PyInstaller\__main__.py", line 215, in run
+    run_build(pyi_config, spec_file, **vars(args))
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\PyInstaller\__main__.py", line 70, in run_build
+    PyInstaller.building.build_main.main(pyi_config, spec_file, **kwargs)
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\PyInstaller\building\build_main.py", line 1272, in main
+    build(specfile, distpath, workpath, clean_build)
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\PyInstaller\building\build_main.py", line 1167, in build
+    os.remove(f)
+PermissionError: [WinError 32] 另一个程序正在使用此文件，进程无法访问。: 'C:\\Users\\Administrator\\Desktop\\Excel Instrument 2.7.10.3 (2) (2)\\Excel Instrument\\build\\Excel_Instrument\\Excel_Instrument.pkg'
+
+
+================================================================================
+打包失败！
+================================================================================
+请检查错误信息并重试

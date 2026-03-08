@@ -1,0 +1,75 @@
+========================================
+Excel工具箱 - 服务器启动指南
+========================================
+
+问题: 前端显示"无法连接到服务 - 请检查Python服务是否在8765端口运行"
+
+原因: Python后端服务器没有启动
+
+解决方案:
+
+方案1: 使用批处理文件启动(推荐)
+---------------------------------
+1. 双击运行: 启动服务_直接.bat
+   此文件会使用Anaconda Python启动服务器
+
+2. 如果上面不行,尝试: 启动服务_Python313.bat
+   此文件会使用Python313启动服务器
+
+方案2: 手动启动(查看详细错误)
+---------------------------------
+1. 打开命令提示符(CMD)
+
+2. 切换到项目目录:
+   cd "c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument"
+
+3. 运行以下命令:
+   D:\JetBrains\pycharm2024\anaconda3\python.exe server_v2.py
+
+4. 如果出错,会显示详细的错误信息
+
+方案3: 使用简化的服务器
+---------------------------------
+如果server_v2.py启动失败,可以尝试使用简化版:
+
+1. 打开命令提示符(CMD)
+
+2. 切换到项目目录:
+   cd "c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument"
+
+3. 运行简化版服务器:
+   D:\JetBrains\pycharm2024\anaconda3\python.exe server.py
+
+方案4: 检查依赖
+---------------------------------
+如果提示缺少模块,运行:
+
+1. 打开命令提示符(CMD)
+
+2. 切换到项目目录:
+   cd "c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument"
+
+3. 安装依赖:
+   D:\JetBrains\pycharm2024\anaconda3\python.exe -m pip install -r requirements.txt
+
+验证服务是否启动成功
+---------------------------------
+服务器启动成功后,会显示类似:
+ * Running on http://0.0.0.0:8765
+
+然后在浏览器访问: http://localhost:8765/health
+应该返回: {"status": "ok"}
+
+常见问题
+---------------------------------
+1. 端口被占用: 错误提示"Address already in use"
+   解决: 运行 taskkill /F /IM python.exe 清理旧进程
+
+2. 模块未安装: 错误提示"ModuleNotFoundError"
+   解决: 运行 pip install -r requirements.txt
+
+3. 权限问题: 确保当前用户有权限访问项目目录
+
+4. 防火墙: 确保防火墙允许Python访问网络
+
+========================================

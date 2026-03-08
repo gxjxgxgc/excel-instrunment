@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>删除Excel空白内容 - Excel工具箱</title>
+    <!-- 添加SheetJS库（处理Excel的核心） -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="../../src/css/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 搜索框导航栏 -->
+        <header class="search-navbar">
+            <div class="logo-container">
+                <div class="logo">Excel工具箱</div>
+                <div class="subtitle">Instrument</div>
+            </div>
+            <span class="version">Excel工具箱v0.13.0</span>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索功能...">
+                <button id="searchBtn">搜索</button>
+            </div>
+            <div class="user-actions">
+                <button class="auth-btn" id="authBtn">登录/注册</button>
+                <button class="icon-btn" id="messageBtn">💬</button>
+                <button class="icon-btn" id="settingsBtn">⚙️</button>
+            </div>
+            <div class="window-controls">
+                <button class="window-btn" id="minimizeBtn">-</button>
+                <button class="window-btn" id="maximizeBtn">□</button>
+                <button class="window-btn" id="closeBtn">×</button>
+            </div>
+        </header>
+        
+        <div class="container">
+            <!-- 删除Excel空白内容功能区 -->
+            <main class="content-area">
+                <div class="function-detail">
+                    <!-- 页面标题与操作区 -->
+                    <div class="page-header">
+                        <button id="backToMain" class="back-btn">返回主面板</button>
+                        <h1 class="page-title">删除Excel空白内容</h1>
+                        <div class="header-actions">
+                            <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm" style="display: none;" multiple>
+                            <button id="selectFileBtn" class="btn-primary file-upload-btn" aria-label="选择Excel文件" title="支持.xlsx, .xls, .xlsm, .xlsb格式">选择文件</button>
+                            <button id="importFromFolderBtn" class="folder-import-btn" aria-label="从文件夹导入Excel文件" title="支持选择整个文件夹批量导入">从文件夹导入</button>
+                            <button id="clearListBtn" class="btn-clear" style="display: none;" aria-label="清空所有已导入的文件" title="此操作将清空所有文件，需确认">清空列表</button>
+                            <div class="dropdown">
+                                <button id="moreBtn" class="dropdown-btn" aria-label="更多操作" aria-expanded="false" aria-haspopup="true">更多</button>
+                                <div class="dropdown-content">
+                                    <a href="#" id="readPathFromFile">从文件中读取路径并导入</a>
+                                    <a href="#" id="importFromClipboard">从系统剪辑版中自动导入路径</a>
+                                    <a href="#" id="exportList">导出列表</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 文件列表表格 -->
+                    <table class="file-list" id="fileList">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px; text-align: center;">序号</th>
+                                <th style="width: 200px; text-align: left;">名称</th>
+                                <th style="width: 300px; text-align: left;">路径</th>
+                                <th style="width: 100px; text-align: center;">扩展名</th>
+                                <th style="width: 150px; text-align: center;">创建时间</th>
+                                <th style="width: 150px; text-align: center;">修改时间</th>
+                                <th style="width: 100px; text-align: center;">操作</th>
+                                <th style="width: 100px; text-align: center; position: relative;">
+                                    <div class="filter-container" id="filterModal">
+                                        <h4 style="text-align: center; margin-bottom: 20px; color: #1890ff;">过滤选项</h4>
+                                        <div class="filter-option">
+                                            <label for="filterColumn">过滤字段:</label>
+                                            <select id="filterColumn">
+                                                <option value="name">文件名</option>
+                                                <option value="ext">扩展名</option>
+                                                <option value="created">创建时间</option>
+                                                <option value="modified">修改时间</option>
+                                            </select>
+                                        </div>
+                                        <div class="filter-option">
+                                            <label for="filterInput">过滤条件:</label>
+                                            <input type="text" id="filterInput" placeholder="输入过滤条件">
+                                        </div>
+                                        <div class="filter-actions">
+                                            <button id="applyFilterBtn" class="modal-action-btn primary">应用</button>
+                                            <button id="resetFilterBtn" class="modal-action-btn secondary">重置</button>
+                                            <button id="cancelFilterBtn" class="modal-action-btn secondary">取消</button>
+                                        </div>
+                                    </div>
+                                    <button class="btn-filter" style="position: relative;" aria-label="过滤文件列表" aria-pressed="false" title="按条件筛选文件">
+                                        过滤
+                                        <span class="status-badge" aria-hidden="true">1</span>
+                                    </button>
+                                    <button class="btn-sort" style="position: relative;" aria-label="排序文件列表" aria-pressed="false" title="按字段排序文件">
+                                        排序
+                                        <span class="status-badge" aria-hidden="true">1</span>
+                                    </button>
+                                    
+                                    <!-- 排序弹窗 -->
+                                    <div class="sort-modal" id="sortModal">
+                                        <h4 style="text-align: center; margin-bottom: 20px; color: #1890ff;">排序选项</h4>
+                                        <div class="sort-option">
+                                            <label for="sortColumn">排序字段:</label>
+                                            <select id="sortColumn">
+                                                <option value="name">文件名</option>
+                                                <option value="ext">扩展名</option>
+                                                <option value="created">创建时间</option>
+                                                <option value="modified">修改时间</option>
+                                            </select>
+                                        </div>
+                                        <div class="sort-option">
+                                            <label>排序方式:</label>
+                                            <div class="radio-group">
+                                                <label><input type="radio" name="order" value="asc" checked> 升序</label>
+                                                <label><input type="radio" name="order" value="desc"> 降序</label>
+                                            </div>
+                                        </div>
+                                        <div class="sort-actions">
+                                            <button id="applySortBtn" class="btn-primary">确认</button>
+                                            <button id="cancelSortBtn" class="btn-secondary">取消</button>
+                                        </div>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+
+                    <!-- 拖拽上传区域 -->
+                    <div class="drop-zone" id="dropZone" style="display: flex;">
+                        <div class="plus-icon">+</div>
+                        <p class="drop-text">您可以将待处理内容「拖放」到此处</p>
+                    </div>
+
+                    <!-- 下一步按钮 -->
+                    <div class="action-footer">
+                        <button id="nextStepBtn" class="btn-next" disabled aria-label="下一步：设置删除空白内容规则" aria-disabled="true">下一步</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 通知弹窗（3秒自动消失） -->
+    <div id="notification" class="notification" style="
+        position: fixed; top: 20px; right: 20px;
+        background: #28a745; color: white; padding: 12px 20px;
+        border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 1000; display: none;
+    "></div>
+
+    <!-- 功能设置弹窗 -->
+    <div id="removeBlankModal" style="
+        display: none; position: fixed; top: 0; left: 0;
+        width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+        z-index: 1002; justify-content: center; align-items: center;
+    ">
+        <div style="background: white; padding: 25px; border-radius: 12px; width: 85%; max-width: 700px; box-shadow: 0 5px 30px rgba(0,0,0,0.3);">
+            <h2 style="text-align: center; margin-bottom: 20px; color: #1890ff; font-size: 1.4rem;">删除Excel空白内容</h2>
+            <p class="function-description">批量删除 Excel 文档中的空白工作表、空白行和空白列</p>
+            
+            <div class="control-section">
+                <h3>1️⃣ 选择要删除的空白内容</h3>
+                <div class="control-item">
+                    <label><input type="checkbox" id="removeBlankSheets"> 删除空白工作表（工作表中所有单元格均为空）</label>
+                </div>
+                <div class="control-item">
+                    <label><input type="checkbox" id="removeBlankRows"> 删除空白行（整行均为空白）</label>
+                </div>
+                <div class="control-item">
+                    <label><input type="checkbox" id="removeBlankColumns"> 删除空白列（整列均为空白）</label>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>2️⃣ 阈值设置</h3>
+                <div class="control-item">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 500;">空白阈值（连续空白数）：</label>
+                    <input type="number" id="blankThreshold" value="1" min="1" max="1000" 
+                           style="width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                    <p class="control-tip">设置为1表示完全空白，数值越大允许的非空内容越多</p>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>3️⃣ 处理范围</h3>
+                <div class="control-item">
+                    <label style="display: block; margin-bottom: 5px; font-weight: 500;">工作表范围：</label>
+                    <select id="sheetRange" style="width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                        <option value="all">所有工作表</option>
+                        <option value="active">仅第一个工作表</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button id="applyBlankBtn" class="action-btn primary">开始删除空白内容</button>
+                <button id="cancelBlankBtn" class="action-btn secondary">取消</button>
+            </div>
+
+            <div id="processingStatus" style="
+                text-align: center; margin-top: 20px; color: #52c41a; font-weight: 500; 
+                display: none; font-size: 0.9rem;"
+            >
+                <span>正在处理文件... 请稍候</span>
+            </div>
+
+            <div id="previewArea" style="
+                margin-top: 25px; padding: 15px; background: #f6ffed; border-radius: 8px; 
+                border-left: 4px solid #52c41a; display: none;"
+            >
+                <h3 style="margin-bottom: 12px; color: #1890ff;">处理结果预览</h3>
+                <div id="previewContent" style="max-height: 250px; overflow-y: auto; line-height: 1.5;"></div>
+            </div>
+
+            <div id="exportButtonContainer" style="text-align: center; margin-top: 20px; display: none;">
+                <button id="exportAllBtn" class="btn-primary" style="
+                    padding: 10px 30px; background: #52c41a; border: none; border-radius: 6px; 
+                    font-size: 1rem; transition: all 0.3s;"
+                >
+                    导出所有处理后的文件
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 清空确认弹窗（模态框） -->
+    <div id="confirmModal" style="
+        display: none; position: fixed; top: 0; left: 0;
+        width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+        z-index: 1001; justify-content: center; align-items: center;
+    ">
+        <div style="background: white; padding: 20px; border-radius: 8px; text-align: center;">
+            <p>是否清空所有已添加的文件？</p>
+            <button id="confirmYes" style="margin: 5px; padding: 6px 12px; background: #1890ff; color: white; border: none; border-radius: 4px;">确定</button>
+            <button id="confirmNo" style="margin: 5px; padding: 6px 12px; background: #ccc; border: none; border-radius: 4px;">取消</button>
+        </div>
+    </div>
+
+    <script src="../../src/js/main.js"></script>
+    <script>
+        // 全局变量
+        let files = []; // 存储已导入的文件信息
+        let modifiedFiles = []; // 存储修改后的文件（用于导出）
+        
+        // 添加过滤和排序相关的全局变量
+        let currentFilter = {
+            column: 'name',
+            value: ''
+        };
+
+        let currentSort = {
+            column: 'name',
+            direction: 'asc' // 'asc' 或 'desc'
+        };
+
+        // 文件处理函数
+        function handleFiles(fileList) {
+            console.log('handleFiles 调用，fileList:', fileList);
+            
+            if (!fileList || fileList.length === 0) {
+                console.log('fileList 为空或未定义');
+                showNotification('未选择有效的Excel文件');
+                return;
+            }
+
+            if (!URL.createObjectURL) {
+                showNotification('您的浏览器不支持此功能，请升级浏览器');
+                return;
+            }
+
+            const validExtensions = ['xlsx', 'xls', 'xlsm', 'xlsb'];
+            const validFiles = Array.from(fileList).filter(f => {
+                const fileName = f.name?.trim() || '';
+                if (!fileName) return false;
+                
+                if (f.size === 0 && !f.type) return false;
+                
+                const ext = fileName.split('.').pop()?.toLowerCase();
+                console.log(`检查文件: ${fileName}, 扩展名: ${ext}, 文件大小: ${f.size} bytes`);
+                
+                return ext && validExtensions.includes(ext);
+            });
+
+            console.log('有效文件数量:', validFiles.length);
+
+            if (validFiles.length === 0) {
+                showNotification('未选择有效的Excel文件');
+                return;
+            }
+
+            validFiles.forEach(file => {
+                try {
+                    const fileUrl = URL.createObjectURL(file);
+                    files.push({
+                        file: file,
+                        name: file.name,
+                        path: fileUrl,
+                        ext: file.name.split('.').pop().toLowerCase(),
+                        created: new Date(file.lastModified).toLocaleString(),
+                        size: file.size
+                    });
+                } catch (error) {
+                    console.error(`处理文件 ${file.name} 时出错:`, error);
+                }
+            });
+
+            document.getElementById('clearListBtn').style.display = 'inline-block';
+            document.getElementById('nextStepBtn').disabled = false;
+            showNotification(`已导入 ${validFiles.length} 个文件`);
+
+            renderFileList();
+        }
+
+        // 渲染文件列表
+        function renderFileList() {
+            const tbody = document.querySelector('#fileList tbody');
+            const fileList = document.getElementById('fileList');
+            
+            tbody.innerHTML = '';
+            
+            if (files.length === 0) {
+                fileList.style.display = 'table';
+                tbody.style.display = 'none';
+                document.getElementById('dropZone').style.display = 'flex';
+            } else {
+                fileList.style.display = 'table';
+                tbody.style.display = 'table-row-group';
+                document.getElementById('dropZone').style.display = 'none';
+                
+                files.forEach((item, index) => {
+                    const row = tbody.insertRow();
+                    const file = item.file;
+                    const modifiedTime = new Date(file.lastModified).toLocaleString();
+                    
+                    const formatFileSize = (bytes) => {
+                        if (bytes === 0) return '0 Bytes';
+                        const k = 1024;
+                        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                        const i = Math.floor(Math.log(bytes) / Math.log(k));
+                        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+                    };
+
+                    row.setAttribute('data-original-index', index);
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td title="${item.name}">${item.name.length > 30 ? item.name.substring(0, 30) + '...' : item.name}</td>
+                        <td title="${item.name}">${item.name}</td>
+                        <td>${item.ext.toUpperCase()}</td>
+                        <td>${item.created}</td>
+                        <td>${modifiedTime}</td>
+                        <td><button onclick="removeFile(${index})" class="btn-delete">删除</button></td>
+                        <td style="font-size: 12px; color: #666;">${formatFileSize(item.size || 0)}</td>
+                    `;
+                });
+            }
+        }
+
+        // 删除单个文件
+        function removeFile(index) {
+            console.log('删除文件，索引:', index);
+            
+            const removedItem = files[index];
+            if (removedItem && removedItem.path) {
+                try {
+                    URL.revokeObjectURL(removedItem.path);
+                    console.log('成功释放URL对象:', removedItem.path);
+                } catch (error) {
+                    console.warn('释放URL对象时出错:', error);
+                }
+            }
+            
+            files.splice(index, 1);
+            renderFileList();
+            
+            if (files.length === 0) {
+                document.getElementById('clearListBtn').style.display = 'none';
+                document.getElementById('nextStepBtn').disabled = true;
+            }
+            showNotification('已删除文件');
+        }
+
+        // 显示通知
+        function showNotification(msg, type = 'success') {
+            const notif = document.getElementById('notification');
+            notif.textContent = msg;
+            notif.style.display = 'block';
+
+            // 根据类型设置背景色
+            if (type === 'error') {
+                notif.style.background = '#ff4d4f';
+            } else if (type === 'warning') {
+                notif.style.background = '#faad14';
+            } else {
+                notif.style.background = '#28a745';
+            }
+
+            setTimeout(() => notif.style.display = 'none', 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 选择文件按钮事件
+            document.getElementById('selectFileBtn').addEventListener('click', () => {
+                console.log('点击选择文件按钮');
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.xls,.xlsx,.xlsm,.xlsb';
+                input.multiple = true;
+                input.onchange = e => {
+                    console.log('文件选择完成，e.target.files:', e.target.files);
+                    handleFiles(e.target.files);
+                };
+                input.click();
+            });
+
+            // 从文件夹导入按钮事件
+            document.getElementById('importFromFolderBtn').addEventListener('click', () => {
+                console.log('点击从文件夹导入按钮');
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.xls,.xlsx,.xlsm,.xlsb';
+                input.webkitdirectory = true;
+                input.multiple = true;
+                input.onchange = e => {
+                    console.log('文件夹文件选择完成，e.target.files:', e.target.files);
+                    handleFiles(e.target.files);
+                };
+                input.click();
+            });
+
+            // 拖拽支持
+            const dropZone = document.getElementById('dropZone');
+            dropZone.addEventListener('dragover', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.style.borderColor = '#1890ff';
+                dropZone.style.backgroundColor = '#f0f8ff';
+            });
+
+            dropZone.addEventListener('dragleave', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.style.borderColor = '#d9d9d9';
+                dropZone.style.backgroundColor = '';
+            });
+
+            dropZone.addEventListener('drop', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.style.borderColor = '#d9d9d9';
+                dropZone.style.backgroundColor = '';
+                console.log('拖拽文件，e.dataTransfer.files:', e.dataTransfer.files);
+                handleFiles(e.dataTransfer.files);
+            });
+
+            dropZone.addEventListener('click', () => {
+                document.getElementById('selectFileBtn').click();
+            });
+
+            // 清空列表按钮事件
+            document.getElementById('clearListBtn').addEventListener('click', () => {
+                if (files.length === 0) return;
+                document.getElementById('confirmModal').style.display = 'flex';
+            });
+
+            // 清空确认弹窗事件
+            document.getElementById('confirmYes').addEventListener('click', () => {
+                console.log('清空所有文件');
+                
+                files.forEach((item, index) => {
+                    if (item && item.path) {
+                        try {
+                            URL.revokeObjectURL(item.path);
+                            console.log(`释放文件 ${index} 的URL对象: ${item.path}`);
+                        } catch (error) {
+                            console.warn(`释放文件 ${index} 的URL对象时出错:`, error);
+                        }
+                    }
+                });
+                
+                files = [];
+                renderFileList();
+                document.getElementById('clearListBtn').style.display = 'none';
+                document.getElementById('nextStepBtn').disabled = true;
+                showNotification('已清空所有文件');
+                document.getElementById('confirmModal').style.display = 'none';
+            });
+
+            document.getElementById('confirmNo').addEventListener('click', () => {
+                document.getElementById('confirmModal').style.display = 'none';
+            });
+
+            // 下一步按钮事件 - 显示弹窗
+            document.getElementById('nextStepBtn').addEventListener('click', () => {
+                if (files.length === 0) {
+                    showNotification('请先导入Excel文件');
+                    return;
+                }
+                
+                document.getElementById('removeBlankModal').style.display = 'flex';
+                document.getElementById('processingStatus').style.display = 'none';
+                document.getElementById('previewArea').style.display = 'none';
+                document.getElementById('exportButtonContainer').style.display = 'none';
+                document.getElementById('previewContent').innerHTML = '';
+            });
+
+            // 弹窗取消按钮事件
+            document.getElementById('cancelBlankBtn').addEventListener('click', () => {
+                document.getElementById('removeBlankModal').style.display = 'none';
+            });
+
+            // 返回主页面功能
+            document.getElementById('backToMain').addEventListener('click', function() {
+                window.location.href = '../../index.html';
+            });
+
+            // 应用删除空白内容按钮事件
+            document.getElementById('applyBlankBtn').addEventListener('click', applyBlankRules);
+
+            // 更多菜单功能
+            document.getElementById('readPathFromFile').addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = '.txt';
+                fileInput.onchange = async (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    
+                    try {
+                        const text = await file.text();
+                        const paths = text.split('\n').map(line => line.trim()).filter(path => path);
+                        
+                        if (paths.length === 0) {
+                            showNotification('文件中没有找到有效路径');
+                            return;
+                        }
+                        
+                        let validCount = 0;
+                        for (const path of paths) {
+                            if (!path) continue;
+                            
+                            const fileName = path.split(/[/\\]/).pop();
+                            const ext = fileName.split('.').pop()?.toLowerCase();
+                            
+                            const validExtensions = ['xlsx', 'xls', 'xlsm', 'xlsb'];
+                            if (!ext || !validExtensions.includes(ext)) {
+                                console.warn(`跳过无效文件类型: ${fileName}`);
+                                continue;
+                            }
+                            
+                            try {
+                                const mockFile = new File([''], fileName);
+                                const fileUrl = URL.createObjectURL(mockFile);
+                                
+                                files.push({
+                                    file: mockFile,
+                                    name: fileName,
+                                    path: path,
+                                    ext: ext,
+                                    created: new Date().toLocaleString(),
+                                    size: 0
+                                });
+                                validCount++;
+                            } catch (error) {
+                                console.error(`处理路径失败: ${path}`, error);
+                            }
+                        }
+                        
+                        if (validCount > 0) {
+                            renderFileList();
+                            document.getElementById('clearListBtn').style.display = 'inline-block';
+                            document.getElementById('nextStepBtn').disabled = false;
+                            showNotification(`成功从文件导入 ${validCount} 个路径`);
+                        } else {
+                            showNotification('未找到有效的Excel文件路径');
+                        }
+                        
+                    } catch (error) {
+                        console.error('读取文件失败:', error);
+                        showNotification('读取路径文件失败，请检查文件格式');
+                    }
+                };
+                fileInput.click();
+            });
+
+            document.getElementById('importFromClipboard').addEventListener('click', async function(e) {
+                e.preventDefault();
+                
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (!text) {
+                        showNotification('剪贴板无有效内容');
+                        return;
+                    }
+                    
+                    const paths = text.split('\n').map(line => line.trim()).filter(path => path);
+                    let validCount = 0;
+                    
+                    for (const path of paths) {
+                        if (!path) continue;
+                        
+                        const fileName = path.split(/[/\\]/).pop();
+                        const ext = fileName.split('.').pop()?.toLowerCase();
+                        
+                        const validExtensions = ['xlsx', 'xls', 'xlsm', 'xlsb'];
+                        if (!ext || !validExtensions.includes(ext)) {
+                            console.warn(`跳过无效文件类型: ${fileName}`);
+                            continue;
+                        }
+                        
+                        try {
+                            const mockFile = new File([''], fileName);
+                            const fileUrl = URL.createObjectURL(mockFile);
+                            
+                            files.push({
+                                file: mockFile,
+                                name: fileName,
+                                path: path,
+                                ext: ext,
+                                created: new Date().toLocaleString(),
+                                size: 0
+                            });
+                            validCount++;
+                        } catch (error) {
+                            console.error(`无效路径: ${path}`, error);
+                        }
+                    }
+                    
+                    if (validCount > 0) {
+                        renderFileList();
+                        document.getElementById('clearListBtn').style.display = 'inline-block';
+                        document.getElementById('nextStepBtn').disabled = false;
+                        showNotification(`成功从剪贴板导入 ${validCount} 个路径`);
+                    } else {
+                        showNotification('未找到有效的Excel文件路径');
+                    }
+                    
+                } catch (error) {
+                    showNotification('无法访问剪贴板，请手动复制路径');
+                    console.error('剪贴板访问失败:', error);
+                }
+            });
+
+            document.getElementById('exportList').addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                if (files.length === 0) {
+                    showNotification('没有任何数据需要导出');
+                    return;
+                }
+                
+                try {
+                    const workbook = XLSX.utils.book_new();
+                    
+                    const headers = ["序号", "文件名", "路径", "扩展名", "创建时间", "文件大小"];
+                    const data = [headers];
+                    
+                    files.forEach((file, index) => {
+                        data.push([
+                            index + 1,
+                            file.name,
+                            file.path || file.name,
+                            file.ext,
+                            file.created,
+                            file.size || 0
+                        ]);
+                    });
+                    
+                    const worksheet = XLSX.utils.aoa_to_sheet(data);
+                    XLSX.utils.book_append_sheet(workbook, worksheet, "文件列表");
+                    
+                    XLSX.writeFile(workbook, "文件列表.xlsx");
+                    showNotification(`已导出 ${files.length} 个文件到 文件列表.xlsx`);
+                    
+                } catch (error) {
+                    console.error('导出失败:', error);
+                    showNotification('导出失败，请重试');
+                }
+            });
+
+            // 过滤功能
+            document.querySelector('.btn-filter').addEventListener('click', (event) => {
+                event.stopPropagation();
+                const container = document.querySelector('.filter-container');
+                container.style.display = container.style.display === 'block' ? 'none' : 'block';
+
+                if (container.style.display === 'block') {
+                    document.getElementById('filterColumn').value = currentFilter.column;
+                    document.getElementById('filterInput').value = currentFilter.value;
+                    setTimeout(() => document.getElementById('filterInput').focus(), 100);
+                }
+            });
+
+            document.addEventListener('click', (event) => {
+                const filterContainer = document.querySelector('.filter-container');
+                const filterButton = document.querySelector('.btn-filter');
+                const sortModal = document.getElementById('sortModal');
+                const sortButton = document.querySelector('.btn-sort');
+
+                if (!filterButton.contains(event.target) &&
+                    !filterContainer.contains(event.target) &&
+                    filterContainer.style.display === 'block') {
+                    filterContainer.style.display = 'none';
+                }
+
+                if (!sortButton.contains(event.target) &&
+                    !sortModal.contains(event.target) &&
+                    sortModal.style.display === 'block') {
+                    sortModal.style.display = 'none';
+                }
+            });
+
+            document.getElementById('applyFilterBtn').addEventListener('click', () => {
+                const filterValue = document.getElementById('filterInput').value.trim();
+                if (!filterValue) {
+                    showNotification('请输入过滤条件！');
+                    return;
+                }
+
+                const column = document.getElementById('filterColumn').value;
+                currentFilter = { column, value: filterValue.toLowerCase() };
+
+                const container = document.querySelector('.filter-container');
+                container.style.display = 'none';
+
+                applyFilter();
+                showNotification(`已应用过滤条件: ${column} = ${filterValue}`);
+                
+                updateFilterStatus();
+            });
+
+            document.getElementById('resetFilterBtn').addEventListener('click', () => {
+                document.getElementById('filterInput').value = '';
+                showNotification('已重置过滤条件输入');
+            });
+
+            document.getElementById('cancelFilterBtn').addEventListener('click', () => {
+                const container = document.querySelector('.filter-container');
+                container.style.display = 'none';
+            });
+
+            function applyFilter() {
+                const filterValue = currentFilter.value;
+                const filterColumn = currentFilter.column;
+                
+                const rows = document.querySelectorAll('#fileList tbody tr');
+                rows.forEach(row => {
+                    let cellValue = '';
+                    if (filterColumn === 'name') {
+                        cellValue = row.cells[1].textContent.toLowerCase();
+                    } else if (filterColumn === 'ext') {
+                        cellValue = row.cells[3].textContent.toLowerCase();
+                    } else if (filterColumn === 'created') {
+                        cellValue = row.cells[4].textContent.toLowerCase();
+                    } else if (filterColumn === 'modified') {
+                        cellValue = row.cells[5].textContent.toLowerCase();
+                    }
+                    
+                    if (filterValue && !cellValue.includes(filterValue)) {
+                        row.style.display = 'none';
+                    } else {
+                        row.style.display = 'table-row';
+                    }
+                });
+                
+                updateFilterButton();
+            }
+
+            function updateFilterButton() {
+                const filterBtn = document.querySelector('.btn-filter');
+                const filterValue = currentFilter.value;
+                
+                if (filterValue) {
+                    filterBtn.style.backgroundColor = '#1890ff';
+                    filterBtn.style.color = 'white';
+                } else {
+                    filterBtn.style.backgroundColor = '';
+                    filterBtn.style.color = '';
+                }
+            }
+
+            function updateFilterStatus() {
+                const filterStatus = document.getElementById('filterStatus');
+                if (filterStatus) {
+                    if (currentFilter.value) {
+                        filterStatus.style.display = 'block';
+                        filterStatus.textContent = '1';
+                    } else {
+                        filterStatus.style.display = 'none';
+                    }
+                }
+            }
+
+            // 排序功能
+            document.querySelector('.btn-sort').addEventListener('click', () => {
+                const modal = document.getElementById('sortModal');
+                modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+                
+                document.getElementById('sortColumn').value = currentSort.column;
+                document.querySelector(`input[name="order"][value="${currentSort.direction}"]`).checked = true;
+            });
+
+            document.getElementById('applySortBtn').addEventListener('click', () => {
+                const column = document.getElementById('sortColumn').value;
+                const order = document.querySelector('input[name="order"]:checked').value;
+                
+                currentSort = { column, direction: order };
+                
+                applySort();
+                document.getElementById('sortModal').style.display = 'none';
+                
+                showNotification(`已按${column}进行${order === 'asc' ? '升序' : '降序'}排序`);
+            });
+
+            document.getElementById('cancelSortBtn').addEventListener('click', () => {
+                document.getElementById('sortModal').style.display = 'none';
+            });
+
+            function applySort() {
+                const sortColumn = currentSort.column;
+                const sortDirection = currentSort.direction;
+                
+                const sortedFiles = [...files].sort((a, b) => {
+                    let aValue = '';
+                    let bValue = '';
+                    
+                    if (sortColumn === 'name') {
+                        aValue = a.name.toLowerCase();
+                        bValue = b.name.toLowerCase();
+                    } else if (sortColumn === 'ext') {
+                        aValue = a.ext.toLowerCase();
+                        bValue = b.ext.toLowerCase();
+                    } else if (sortColumn === 'created') {
+                        aValue = new Date(a.created);
+                        bValue = new Date(b.created);
+                    } else if (sortColumn === 'modified') {
+                        const aTime = new Date(a.file.lastModified).toLocaleString();
+                        const bTime = new Date(b.file.lastModified).toLocaleString();
+                        aValue = new Date(aTime);
+                        bValue = new Date(bTime);
+                    }
+                    
+                    if (aValue < bValue) return sortDirection === 'asc' ? -1 : 1;
+                    if (aValue > bValue) return sortDirection === 'asc' ? 1 : -1;
+                    return 0;
+                });
+                
+                files = sortedFiles;
+                
+                renderFileList();
+                if (currentFilter.value) {
+                    applyFilter();
+                }
+                
+                updateSortButton();
+                updateSortStatus();
+            }
+
+            function updateSortStatus() {
+                const sortStatus = document.getElementById('sortStatus');
+                if (sortStatus) {
+                    if (currentSort.column !== 'name' || currentSort.direction !== 'asc') {
+                        sortStatus.style.display = 'block';
+                        sortStatus.textContent = '1';
+                    } else {
+                        sortStatus.style.display = 'none';
+                    }
+                }
+            }
+
+            // === 核心功能：删除空白内容 ===
+
+            function applyBlankRules() {
+                const removeBlankSheets = document.getElementById('removeBlankSheets').checked;
+                const removeBlankRows = document.getElementById('removeBlankRows').checked;
+                const removeBlankColumns = document.getElementById('removeBlankColumns').checked;
+                const blankThreshold = parseInt(document.getElementById('blankThreshold').value) || 1;
+                const sheetRange = document.getElementById('sheetRange').value;
+
+                if (!removeBlankSheets && !removeBlankRows && !removeBlankColumns) {
+                    showNotification('请至少选择一种要删除的空白内容类型', 'error');
+                    return;
+                }
+
+                document.getElementById('processingStatus').style.display = 'block';
+                document.getElementById('previewArea').style.display = 'none';
+                document.getElementById('exportButtonContainer').style.display = 'none';
+
+                modifiedFiles = [];
+
+                // 禁用按钮并显示加载状态
+                const executeBtn = document.getElementById('applyBlankBtn');
+                const originalText = executeBtn.innerHTML;
+                executeBtn.disabled = true;
+                executeBtn.innerHTML = '处理中...';
+
+                processFile(0, removeBlankSheets, removeBlankRows, removeBlankColumns, blankThreshold, sheetRange, () => {
+                    // 处理完成时恢复按钮状态
+                    executeBtn.disabled = false;
+                    executeBtn.innerHTML = originalText;
+                });
+            }
+
+            function processFile(index, removeBlankSheets, removeBlankRows, removeBlankColumns, blankThreshold, sheetRange, onComplete) {
+                if (index >= files.length) {
+                    document.getElementById('processingStatus').style.display = 'none';
+
+                    if (modifiedFiles.length === 0) {
+                        document.getElementById('previewContent').innerHTML =
+                            '<p style="color: #faad14; margin: 20px; font-weight: bold;">⚠️ 未找到空白内容，无需删除</p>';
+                    } else {
+                        document.getElementById('previewArea').style.display = 'block';
+                        renderPreview();
+                    }
+
+                    document.getElementById('exportButtonContainer').style.display = 'block';
+                    showNotification(`成功处理 ${modifiedFiles.length} 个文件`);
+
+                    // 调用完成回调
+                    if (onComplete) onComplete();
+                    return;
+                }
+                
+                const file = files[index].file;
+                const fileName = files[index].name;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, {type: 'array'});
+                        let modified = false;
+                        let deletedSheets = 0;
+                        let deletedRows = 0;
+                        let deletedColumns = 0;
+                        
+                        // 删除空白工作表
+                        if (removeBlankSheets) {
+                            const sheetNamesToDelete = [];
+                            workbook.SheetNames.forEach(sheetName => {
+                                const worksheet = workbook.Sheets[sheetName];
+                                if (!worksheet || !worksheet['!ref']) return;
+                                
+                                const range = XLSX.utils.decode_range(worksheet['!ref']);
+                                let hasContent = false;
+                                
+                                for (let R = range.s.r; R <= range.e.r; R++) {
+                                    for (let C = range.s.c; C <= range.e.c; C++) {
+                                        const cellAddress = XLSX.utils.encode_cell({c: C, r: R});
+                                        const cell = worksheet[cellAddress];
+                                        
+                                        if (cell && cell.v !== undefined && cell.v !== null && String(cell.v).trim() !== '') {
+                                            hasContent = true;
+                                            break;
+                                        }
+                                    }
+                                    if (hasContent) break;
+                                }
+                                
+                                if (!hasContent) {
+                                    sheetNamesToDelete.push(sheetName);
+                                }
+                            });
+                            
+                            sheetNamesToDelete.forEach(sheetName => {
+                                const sheetIndex = workbook.SheetNames.indexOf(sheetName);
+                                if (sheetIndex > -1) {
+                                    workbook.SheetNames.splice(sheetIndex, 1);
+                                    delete workbook.Sheets[sheetName];
+                                    deletedSheets++;
+                                    modified = true;
+                                }
+                            });
+                        }
+                        
+                        // 删除空白行和空白列
+                        workbook.SheetNames.forEach(sheetName => {
+                            // 工作表范围控制
+                            if (sheetRange === 'active' && sheetName !== workbook.SheetNames[0]) {
+                                return;
+                            }
+                            
+                            const worksheet = workbook.Sheets[sheetName];
+                            if (!worksheet || !worksheet['!ref']) return;
+                            
+                            const range = XLSX.utils.decode_range(worksheet['!ref']);
+                            
+                            // 删除空白行
+                            if (removeBlankRows) {
+                                const rowsToDelete = [];
+                                for (let R = range.s.r; R <= range.e.r; R++) {
+                                    let blankCount = 0;
+                                    let totalCells = range.e.c - range.s.c + 1;
+                                    
+                                    for (let C = range.s.c; C <= range.e.c; C++) {
+                                        const cellAddress = XLSX.utils.encode_cell({c: C, r: R});
+                                        const cell = worksheet[cellAddress];
+                                        
+                                        if (!cell || cell.v === undefined || cell.v === null || String(cell.v).trim() === '') {
+                                            blankCount++;
+                                        }
+                                    }
+                                    
+                                    if (blankCount >= totalCells - (blankThreshold - 1)) {
+                                        rowsToDelete.push(R);
+                                    }
+                                }
+                                
+                                // 从后往前删除行
+                                for (let i = rowsToDelete.length - 1; i >= 0; i--) {
+                                    XLSX.utils.sheet_add_aoa(worksheet, [[]], {origin: rowsToDelete[i]});
+                                    for (let C = range.s.c; C <= range.e.c; C++) {
+                                        const cellAddress = XLSX.utils.encode_cell({c: C, r: rowsToDelete[i]});
+                                        delete worksheet[cellAddress];
+                                    }
+                                    deletedRows++;
+                                    modified = true;
+                                }
+                            }
+                            
+                            // 删除空白列
+                            if (removeBlankColumns) {
+                                const colsToDelete = [];
+                                for (let C = range.s.c; C <= range.e.c; C++) {
+                                    let blankCount = 0;
+                                    let totalCells = range.e.r - range.s.r + 1;
+                                    
+                                    for (let R = range.s.r; R <= range.e.r; R++) {
+                                        const cellAddress = XLSX.utils.encode_cell({c: C, r: R});
+                                        const cell = worksheet[cellAddress];
+                                        
+                                        if (!cell || cell.v === undefined || cell.v === null || String(cell.v).trim() === '') {
+                                            blankCount++;
+                                        }
+                                    }
+                                    
+                                    if (blankCount >= totalCells - (blankThreshold - 1)) {
+                                        colsToDelete.push(C);
+                                    }
+                                }
+                                
+                                // 从后往前删除列
+                                for (let i = colsToDelete.length - 1; i >= 0; i--) {
+                                    for (let R = range.s.r; R <= range.e.r; R++) {
+                                        const cellAddress = XLSX.utils.encode_cell({c: colsToDelete[i], r: R});
+                                        delete worksheet[cellAddress];
+                                    }
+                                    deletedColumns++;
+                                    modified = true;
+                                }
+                            }
+                            
+                            // 更新工作表范围
+                            XLSX.utils.sheet_add_aoa(worksheet, [[]]);
+                        });
+                        
+                        const modifiedData = XLSX.write(workbook, {bookType: 'xlsx', type: 'array'});
+                        const modifiedBlob = new Blob([modifiedData], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+                        
+                        modifiedFiles.push({
+                            originalFile: file,
+                            modifiedBlob: modifiedBlob,
+                            modifiedStatus: modified,
+                            fileName: fileName,
+                            deletedSheets: deletedSheets,
+                            deletedRows: deletedRows,
+                            deletedColumns: deletedColumns
+                        });
+                        
+                        setTimeout(() => processFile(index + 1, removeBlankSheets, removeBlankRows, removeBlankColumns, blankThreshold, sheetRange), 10);
+                    } catch (error) {
+                        console.error(`处理 ${fileName} 时出错:`, error);
+                        showNotification(`处理文件 ${fileName} 时出错: ${error.message}`);
+                        setTimeout(() => processFile(index + 1, removeBlankSheets, removeBlankRows, removeBlankColumns, blankThreshold, sheetRange), 10);
+                    }
+                };
+                
+                reader.readAsArrayBuffer(file);
+            }
+
+            function renderPreview() {
+                const previewContent = document.getElementById('previewContent');
+                previewContent.innerHTML = '';
+                
+                const hasModifiedFiles = modifiedFiles.some(file => file.modifiedStatus);
+                
+                if (!hasModifiedFiles) {
+                    previewContent.innerHTML = 
+                        '<p style="color: #faad14; margin: 20px; font-weight: bold;">⚠️ 未找到空白内容，无需删除</p>';
+                    return;
+                }
+                
+                modifiedFiles.forEach(file => {
+                    const details = [];
+                    if (file.deletedSheets > 0) details.push(`删除 ${file.deletedSheets} 个空白工作表`);
+                    if (file.deletedRows > 0) details.push(`删除 ${file.deletedRows} 行空白行`);
+                    if (file.deletedColumns > 0) details.push(`删除 ${file.deletedColumns} 列空白列`);
+                    
+                    const status = file.modifiedStatus ? 
+                        '<span style="color: #52c41a;">✅ 已处理</span>' : 
+                        '<span style="color: #faad14;">⚠️ 未修改</span>';
+                    
+                    const item = document.createElement('div');
+                    item.innerHTML = `
+                        <div style="margin-bottom: 8px; padding: 8px; border-bottom: 1px solid #f0f0f0;">
+                            <strong>${file.fileName}</strong> ${status}<br>
+                            <span style="color: #666; font-size: 12px;">${details.join('、') || '无删除操作'}</span>
+                        </div>
+                    `;
+                    previewContent.appendChild(item);
+                });
+            }
+
+            // 导出所有修改后的文件
+            document.getElementById('exportAllBtn').addEventListener('click', () => {
+                if (modifiedFiles.length === 0) {
+                    showNotification('没有可导出的文件');
+                    return;
+                }
+                
+                showNotification('正在导出文件，请稍候...');
+                
+                modifiedFiles.forEach((file, index) => {
+                    setTimeout(() => {
+                        const url = URL.createObjectURL(file.modifiedBlob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `${file.fileName.split('.')[0]}_删除空白.xlsx`;
+                        a.style.display = 'none';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }, index * 300);
+                });
+                
+                setTimeout(() => {
+                    showNotification(`已导出 ${modifiedFiles.length} 个文件，已保存至浏览器下载目录`);
+                }, modifiedFiles.length * 300 + 500);
+            });
+
+            // 初始化
+            document.querySelector('.filter-container').style.display = 'none';
+            document.getElementById('sortModal').style.display = 'none';
+            renderFileList();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel添加水印 - Excel工具箱</title>
+    <!-- 添加SheetJS库（处理Excel的核心） -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- 统一API配置 -->
+    <script src="../../src/js/config.js"></script>
+    <link rel="stylesheet" href="../../src/css/style.css">
+    <style>
+        /* 自定义滚动条样式 */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Firefox滚动条 */
+        .custom-scrollbar {
+            scrollbar-width: thin;
+            scrollbar-color: #888 #f1f1f1;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 搜索框导航栏 -->
+        <header class="search-navbar">
+            <div class="logo-container">
+                <div class="logo">Excel工具箱</div>
+                <div class="subtitle">Instrument</div>
+            </div>
+            <span class="version">Excel工具箱v0.13.0</span>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索功能...">
+                <button id="searchBtn">搜索</button>
+            </div>
+            <div class="user-actions">
+                <button class="auth-btn" id="authBtn">登录/注册</button>
+                <button class="icon-btn" id="messageBtn">💬</button>
+                <button class="icon-btn" id="settingsBtn">⚙️</button>
+            </div>
+            <div class="window-controls">
+                <button class="window-btn" id="minimizeBtn">-</button>
+                <button class="window-btn" id="maximizeBtn">□</button>
+                <button class="window-btn" id="closeBtn">×</button>
+            </div>
+        </header>
+        
+        <div class="container">
+            <!-- 添加水印功能区 -->
+            <main class="content-area">
+                <div class="function-detail">
+                    <!-- 页面标题与操作区 -->
+                    <div class="page-header">
+                        <button id="backToMain" class="back-btn">返回主面板</button>
+                        <h1 class="page-title">Excel添加水印</h1>
+                        <div class="header-actions">
+                            <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm" style="display: none;" multiple>
+                            <button id="selectFileBtn" class="btn-primary file-upload-btn" aria-label="选择Excel文件" title="支持.xlsx, .xls, .xlsm, .xlsb格式">选择文件</button>
+                            <button id="importFromFolderBtn" class="folder-import-btn" aria-label="从文件夹导入Excel文件" title="支持选择整个文件夹批量导入">从文件夹导入</button>
+                            <button id="clearListBtn" class="btn-clear" style="display: none;" aria-label="清空所有已导入的文件" title="此操作将清空所有文件，需确认">清空列表</button>
+                            <div class="dropdown">
+                                <button id="moreBtn" class="dropdown-btn" aria-label="更多操作" aria-expanded="false" aria-haspopup="true">更多</button>
+                                <div class="dropdown-content">
+                                    <a href="#" id="readPathFromFile">从文件中读取路径并导入</a>
+                                    <a href="#" id="importFromClipboard">从系统剪辑版中自动导入路径</a>
+                                    <a href="#" id="exportList">导出列表</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 文件列表表格 -->
+                    <table class="file-list" id="fileList">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px; text-align: center;">序号</th>
+                                <th style="width: 200px; text-align: left;">名称</th>
+                                <th style="width: 300px; text-align: left;">路径</th>
+                                <th style="width: 100px; text-align: center;">扩展名</th>
+                                <th style="width: 150px; text-align: center;">创建时间</th>
+                                <th style="width: 150px; text-align: center;">修改时间</th>
+                                <th style="width: 100px; text-align: center;">操作</th>
+                                <th style="width: 100px; text-align: center; position: relative;">
+                                    <div class="filter-container" style="display: none;">
+                                        <select id="filterColumn">
+                                            <option value="name">文件名</option>
+                                            <option value="ext">扩展名</option>
+                                            <option value="created">创建时间</option>
+                                            <option value="modified">修改时间</option>
+                                        </select>
+                                        <input type="text" id="filterInput" placeholder="输入过滤条件">
+                                        <div style="display: flex; gap: 5px; margin-top: 5px;">
+                                            <button id="applyFilterBtn" style="flex: 1; padding: 3px 5px; font-size: 0.8rem;">应用</button>
+                                            <button id="resetFilterBtn" style="flex: 1; padding: 3px 5px; font-size: 0.8rem;">重置</button>
+                                        </div>
+                                    </div>
+                                    <button class="btn-filter" aria-label="过滤文件列表" aria-pressed="false" title="按条件筛选文件">过滤</button>
+                                    <button class="btn-sort" aria-label="排序文件列表" aria-pressed="false" title="按字段排序文件">排序</button>
+                                    
+                                    <!-- 排序弹窗 -->
+                                    <div class="sort-modal" id="sortModal" style="display: none;">
+                                        <h4>排序选项</h4>
+                                        <div class="sort-option">
+                                            <label for="sortColumn">排序字段:</label>
+                                            <select id="sortColumn">
+                                                <option value="name">文件名</option>
+                                                <option value="ext">扩展名</option>
+                                                <option value="created">创建时间</option>
+                                                <option value="modified">修改时间</option>
+                                            </select>
+                                        </div>
+                                        <div class="sort-option">
+                                            <label>排序方式:</label>
+                                            <div class="radio-group">
+                                                <label><input type="radio" name="order" value="asc" checked> 升序</label>
+                                                <label><input type="radio" name="order" value="desc"> 降序</label>
+                                            </div>
+                                        </div>
+                                        <div class="sort-actions">
+                                            <button id="applySortBtn" class="btn-primary">确认</button>
+                                            <button id="cancelSortBtn" class="btn-secondary">取消</button>
+                                        </div>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+
+                    <!-- 拖拽上传区域 -->
+                    <div class="drop-zone" id="dropZone">
+                        <div class="plus-icon">+</div>
+                        <p class="drop-text">您可以将待处理的Excel文件「拖放」到此处</p>
+                    </div>
+
+                    <!-- 下一步按钮 -->
+                    <div class="action-footer">
+                        <button id="nextStepBtn" class="btn-next" disabled aria-label="下一步：设置水印参数" aria-disabled="true">下一步</button>
+                    </div>
+
+                    <!-- 原有功能控制区域已替换为弹窗模式 -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 功能设置弹窗 -->
+    <div id="watermarkModal" style="
+        display: none; position: fixed; top: 0; left: 0;
+        width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+        z-index: 1002; justify-content: center; align-items: center;
+    ">
+        <div style="background: white; border-radius: 12px; width: 85%; max-width: 600px; max-height: 85vh; box-shadow: 0 5px 30px rgba(0,0,0,0.3); display: flex; flex-direction: column;">
+            <!-- 弹窗标题 -->
+            <div style="padding: 20px 25px; border-bottom: 1px solid #f0f0f0; flex-shrink: 0;">
+                <h2 style="text-align: center; margin: 0; color: #1890ff; font-size: 1.4rem;">水印设置</h2>
+            </div>
+
+            <!-- 可滚动内容区域 -->
+            <div class="custom-scrollbar" style="padding: 20px 25px; overflow-y: auto; flex: 1; min-height: 0;">
+                <div class="watermark-config-section" style="margin-bottom: 20px;">
+                <!-- 水印类型选择器 -->
+                <div class="watermark-type-selector" style="margin-bottom: 20px; padding: 15px; background: #f5f5f5; border-radius: 8px;">
+                    <label style="display: inline-block; margin-right: 20px; font-weight: 500;">水印类型：</label>
+                    <label class="watermark-type-label" style="display: inline-block; margin-right: 15px; cursor: pointer;">
+                        <input type="radio" name="watermarkType" value="text" checked>
+                        <span style="margin-left: 5px;">文字水印</span>
+                    </label>
+                    <label class="watermark-type-label" style="display: inline-block; cursor: pointer;">
+                        <input type="radio" name="watermarkType" value="image">
+                        <span style="margin-left: 5px;">图片水印</span>
+                    </label>
+                </div>
+
+                <!-- 文字水印配置区 -->
+                <div id="textConfig" class="watermark-config-section">
+                    <div class="watermark-options">
+                        <div class="watermark-item" style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 500;">水印文字：</label>
+                            <input type="text" id="watermarkText" placeholder="输入水印文字" value="sgtjjd"
+                                   style="width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                        </div>
+
+                        <div class="watermark-item" style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 500;">字体大小：</label>
+                            <select id="fontSize" style="width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                <option value="24">24px</option>
+                                <option value="36" selected>36px</option>
+                                <option value="48">48px</option>
+                                <option value="60">60px</option>
+                                <option value="72">72px</option>
+                            </select>
+                        </div>
+
+                        <div class="watermark-item" style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 500;">文字颜色：</label>
+                            <input type="color" id="textColor" value="#888888" style="width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px; height: 40px; cursor: pointer;">
+                        </div>
+
+                        <div class="watermark-item" style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 500;">透明度：</label>
+                            <input type="range" id="textOpacity" min="10" max="100" value="50" style="width: 100%;">
+                            <span id="opacityValue" style="margin-left: 10px; font-weight: 500;">50%</span>
+                        </div>
+
+                        <div class="watermark-item" style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 500;">旋转角度：</label>
+                            <select id="rotation" style="width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                <option value="0">0° (水平)</option>
+                                <option value="45" selected>45° (标准水印)</option>
+                                <option value="-30">-30° (倾斜)</option>
+                                <option value="-45">-45° (反向倾斜)</option>
+                                <option value="90">90° (垂直)</option>
+                            </select>
+                        </div>
+
+                        <div class="watermark-item" style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 500;">水印位置：</label>
+                            <select id="textPosition" style="width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                <option value="diagonal" selected>对角线平铺</option>
+                                <option value="center">居中单张</option>
+                                <option value="repeat">重复平铺</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 图片水印配置区 -->
+                <div id="imageConfig" class="watermark-config-section" style="display: none;">
+                    <div class="watermark-options">
+                        <div class="watermark-item" style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 500;">上传图片：</label>
+                            <input type="file" id="watermarkImage" accept=".png,.jpg,.jpeg,.gif"
+                                   style="width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                            <div id="imagePreview" style="margin-top: 10px; min-height: 100px; border: 2px dashed #d9d9d9; border-radius: 4px; display: flex; align-items: center; justify-content: center; background: #fafafa;">
+                                <span style="color: #999;">图片预览区域</span>
+                            </div>
+                        </div>
+
+                        <div class="watermark-item" style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 500;">图片透明度：</label>
+                            <input type="range" id="imageOpacity" min="10" max="100" value="50" style="width: 100%;">
+                            <span id="imageOpacityValue" style="margin-left: 10px; font-weight: 500;">50%</span>
+                        </div>
+
+                        <div class="watermark-item" style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 500;">缩放比例：</label>
+                            <input type="range" id="imageScale" min="10" max="200" value="100" style="width: 100%;">
+                            <span id="scaleValue" style="margin-left: 10px; font-weight: 500;">100%</span>
+                        </div>
+
+                        <div class="watermark-item" style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: 500;">水印位置：</label>
+                            <select id="imagePosition" style="width: 100%; padding: 8px 12px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                <option value="center" selected>居中单张</option>
+                                <option value="repeat">重复平铺</option>
+                                <option value="diagonal">对角线平铺</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部固定区域（按钮和结果） -->
+            <div style="padding: 20px 25px; border-top: 1px solid #f0f0f0; flex-shrink: 0;">
+                <div id="processingStatus" style="
+                    text-align: center; margin-bottom: 15px; color: #52c41a; font-weight: 500;
+                    display: none; font-size: 0.9rem;"
+                >
+                    <span>正在处理文件... 请稍候</span>
+                </div>
+
+                <div id="resultArea" style="
+                    margin-bottom: 15px; padding: 12px 15px; background: #f6ffed; border-radius: 8px;
+                    border-left: 4px solid #52c41a; display: none;"
+                >
+                    <h3 style="margin: 0 0 10px 0; color: #1890ff; font-size: 1rem;">添加结果</h3>
+                    <div id="resultContent" class="custom-scrollbar" style="max-height: 150px; overflow-y: auto; line-height: 1.5; font-size: 0.9rem;"></div>
+                </div>
+
+                <div style="text-align: center; display: flex; justify-content: center; gap: 15px;">
+                    <button id="executeBtn" class="modal-action-btn primary">
+                        开始添加
+                    </button>
+                    <button id="cancelBtn" class="modal-action-btn secondary">
+                        取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知弹窗（3秒自动消失） -->
+    <div id="notification" class="notification" style="
+        position: fixed; top: 20px; right: 20px;
+        background: #28a745; color: white; padding: 12px 20px;
+        border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 1000; display: none;
+    "></div>
+
+    <!-- 清空确认弹窗（模态框） -->
+    <div id="confirmModal" style="
+        display: none; position: fixed; top: 0; left: 0;
+        width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+        z-index: 1001; justify-content: center; align-items: center;
+    ">
+        <div style="background: white; padding: 20px; border-radius: 8px; text-align: center;">
+            <p>是否清空所有已添加的文件？</p>
+            <button id="confirmYes" style="margin: 5px; padding: 6px 12px; background: #1890ff; color: white; border: none; border-radius: 4px;">确定</button>
+            <button id="confirmNo" style="margin: 5px; padding: 6px 12px; background: #ccc; border: none; border-radius: 4px;">取消</button>
+        </div>
+    </div>
+
+    <script src="../../src/js/main.js"></script>
+    <script>
+        // 全局变量
+        let files = []; // 存储已导入的文件信息
+
+        // ========== 水印类型切换和UI控制 ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            // 水印类型切换监听
+            document.querySelectorAll('input[name="watermarkType"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const type = this.value;
+                    const textConfig = document.getElementById('textConfig');
+                    const imageConfig = document.getElementById('imageConfig');
+
+                    if (type === 'text') {
+                        textConfig.style.display = 'block';
+                        imageConfig.style.display = 'none';
+                    } else {
+                        textConfig.style.display = 'none';
+                        imageConfig.style.display = 'block';
+                    }
+                });
+            });
+
+            // 文字透明度滑块值显示更新
+            const textOpacity = document.getElementById('textOpacity');
+            const opacityValue = document.getElementById('opacityValue');
+            if (textOpacity && opacityValue) {
+                textOpacity.addEventListener('input', function() {
+                    opacityValue.textContent = this.value + '%';
+                });
+            }
+
+            // 图片透明度滑块值显示更新
+            const imageOpacity = document.getElementById('imageOpacity');
+            const imageOpacityValue = document.getElementById('imageOpacityValue');
+            if (imageOpacity && imageOpacityValue) {
+                imageOpacity.addEventListener('input', function() {
+                    imageOpacityValue.textContent = this.value + '%';
+                });
+            }
+
+            // 图片缩放滑块值显示更新
+            const imageScale = document.getElementById('imageScale');
+            const scaleValue = document.getElementById('scaleValue');
+            if (imageScale && scaleValue) {
+                imageScale.addEventListener('input', function() {
+                    scaleValue.textContent = this.value + '%';
+                });
+            }
+
+            // 图片上传预览功能
+            const watermarkImage = document.getElementById('watermarkImage');
+            const imagePreview = document.getElementById('imagePreview');
+            if (watermarkImage && imagePreview) {
+                watermarkImage.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            imagePreview.innerHTML = `
+                                <img src="${e.target.result}" alt="水印预览"
+                                     style="max-width: 100%; max-height: 150px; object-fit: contain;">
+                            `;
+                        };
+                        reader.readAsDataURL(file);
+                    } else {
+                        imagePreview.innerHTML = '<span style="color: #999;">图片预览区域</span>';
+                    }
+                });
+            }
+        });
+        // ========== 水印UI控制结束 ==========
+
+        // 添加过滤和排序相关的全局变量
+        let currentFilter = {
+            column: 'name',
+            value: ''
+        };
+
+        let currentSort = {
+            column: 'name',
+            direction: 'asc' // 'asc' 或 'desc'
+        };
+
+        // 文件处理函数
+        function handleFiles(fileList) {
+            console.log('handleFiles 调用，fileList:', fileList);
+            
+            // 检查 fileList 是否为 null 或 undefined
+            if (!fileList || fileList.length === 0) {
+                console.log('fileList 为空或未定义');
+                showNotification('未选择有效的Excel文件');
+                return;
+            }
+
+            // 检查浏览器支持
+            if (!URL.createObjectURL) {
+                showNotification('您的浏览器不支持此功能，请升级浏览器');
+                return;
+            }
+
+            // 修正扩展名判断：不带点，支持更多格式
+            const validExtensions = ['xlsx', 'xls', 'xlsm']; // 不带点！
+            const validFiles = Array.from(fileList).filter(f => {
+                const fileName = f.name?.trim() || '';
+                if (!fileName) return false;
+                
+                // 排除文件夹（某些系统会把文件夹当作 File 对象）
+                if (f.size === 0 && !f.type) return false;
+                
+                const ext = fileName.split('.').pop()?.toLowerCase();
+                console.log(`检查文件: ${fileName}, 扩展名: ${ext}, 文件大小: ${f.size} bytes`);
+                
+                return ext && validExtensions.includes(ext);
+            });
+
+            console.log('有效文件数量:', validFiles.length);
+
+            if (validFiles.length === 0) {
+                showNotification('未选择有效的Excel文件');
+                return;
+            }
+
+            // 添加到全局列表
+            validFiles.forEach(file => {
+                try {
+                    const fileUrl = URL.createObjectURL(file);
+                    files.push({
+                        file: file, // 保存原始File对象
+                        name: file.name,
+                        path: fileUrl,
+                        ext: file.name.split('.').pop().toLowerCase(),
+                        created: new Date(file.lastModified).toLocaleString(),
+                        size: file.size // 添加文件大小信息
+                    });
+                } catch (error) {
+                    console.error(`处理文件 ${file.name} 时出错:`, error);
+                }
+            });
+
+            // 更新 UI
+            document.getElementById('clearListBtn').style.display = 'inline-block';
+            document.getElementById('nextStepBtn').disabled = false;
+            showNotification(`已导入 ${validFiles.length} 个文件`);
+
+            // 渲染文件列表
+            renderFileList();
+        }
+
+        // 渲染文件列表
+        function renderFileList() {
+            const tbody = document.querySelector('#fileList tbody');
+            tbody.innerHTML = '';
+            
+            if (files.length === 0) {
+                // 显示优化的空状态
+                const row = tbody.insertRow();
+                row.className = 'empty';
+                row.innerHTML = '<td colspan="8"></td>';
+            } else {
+                files.forEach((item, index) => {
+                    const row = tbody.insertRow();
+                    const file = item.file; // 获取原始File对象
+                    const modifiedTime = new Date(file.lastModified).toLocaleString();
+                    
+                    // 格式化文件大小
+                    const formatFileSize = (bytes) => {
+                        if (bytes === 0) return '0 Bytes';
+                        const k = 1024;
+                        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                        const i = Math.floor(Math.log(bytes) / Math.log(k));
+                        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+                    };
+
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td title="${item.name}">${item.name.length > 30 ? item.name.substring(0, 30) + '...' : item.name}</td>
+                        <td title="${item.path || item.name}">${item.path || item.name}</td>
+                        <td>${item.ext.toUpperCase()}</td>
+                        <td>${item.created}</td>
+                        <td>${modifiedTime}</td>
+                        <td><button onclick="removeFile(${index})" class="btn-delete">删除</button></td>
+                        <td style="font-size: 12px; color: #666;">${formatFileSize(item.size || 0)}</td>
+                    `;
+                });
+            }
+
+            // 始终显示表格
+            document.getElementById('fileList').style.display = 'table';
+        }
+
+        // 删除单个文件
+        function removeFile(index) {
+            console.log('删除文件，索引:', index);
+            
+            // 撤销URL对象，释放内存
+            const removedItem = files[index];
+            if (removedItem && removedItem.path) {
+                try {
+                    URL.revokeObjectURL(removedItem.path);
+                    console.log('成功释放URL对象:', removedItem.path);
+                } catch (error) {
+                    console.warn('释放URL对象时出错:', error);
+                }
+            }
+            
+            files.splice(index, 1);
+            renderFileList();
+            
+            if (files.length === 0) {
+                document.getElementById('clearListBtn').style.display = 'none';
+                document.getElementById('nextStepBtn').disabled = true;
+            }
+            showNotification('已删除文件');
+        }
+
+        // 显示通知
+        function showNotification(msg) {
+            const notif = document.getElementById('notification');
+            notif.textContent = msg;
+            notif.style.display = 'block';
+            setTimeout(() => notif.style.display = 'none', 3000);
+        }
+
+        function readFileAsArrayBuffer(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.onerror = e => reject(e);
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 选择文件按钮事件
+            document.getElementById('selectFileBtn').addEventListener('click', () => {
+                console.log('点击选择文件按钮');
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.xlsx,.xls,.xlsm'; // 简化 accept 属性，用扩展名更可靠
+                input.multiple = true;
+                input.onchange = e => {
+                    console.log('文件选择完成，e.target.files:', e.target.files);
+                    handleFiles(e.target.files);
+                };
+                input.click();
+            });
+
+            // 从文件夹导入按钮事件
+            document.getElementById('importFromFolderBtn').addEventListener('click', () => {
+                console.log('点击从文件夹导入按钮');
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.xlsx,.xls,.xlsm'; // 简化 accept 属性
+                input.webkitdirectory = true;
+                input.multiple = true;
+                input.onchange = e => {
+                    console.log('文件夹文件选择完成，e.target.files:', e.target.files);
+                    handleFiles(e.target.files);
+                };
+                input.click();
+            });
+
+            // 拖拽支持
+            const dropZone = document.getElementById('dropZone');
+            dropZone.addEventListener('dragover', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.style.borderColor = '#1890ff';
+                dropZone.style.backgroundColor = '#f0f8ff';
+            });
+
+            dropZone.addEventListener('dragleave', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.style.borderColor = '#d9d9d9';
+                dropZone.style.backgroundColor = '';
+            });
+
+            dropZone.addEventListener('drop', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.style.borderColor = '#d9d9d9';
+                dropZone.style.backgroundColor = '';
+                console.log('拖拽文件，e.dataTransfer.files:', e.dataTransfer.files);
+                handleFiles(e.dataTransfer.files);
+            });
+
+            // 点击拖拽区域也可以选择文件
+            dropZone.addEventListener('click', () => {
+                document.getElementById('selectFileBtn').click();
+            });
+
+            // 清空列表按钮事件
+            document.getElementById('clearListBtn').addEventListener('click', () => {
+                if (files.length === 0) return;
+                document.getElementById('confirmModal').style.display = 'flex';
+            });
+
+            // 清空确认弹窗事件
+            document.getElementById('confirmYes').addEventListener('click', () => {
+                console.log('清空所有文件');
+                
+                // 撤销所有URL对象，释放内存
+                files.forEach((item, index) => {
+                    if (item && item.path) {
+                        try {
+                            URL.revokeObjectURL(item.path);
+                            console.log(`释放文件 ${index} 的URL对象: ${item.path}`);
+                        } catch (error) {
+                            console.warn(`释放文件 ${index} 的URL对象时出错:`, error);
+                        }
+                    }
+                });
+                
+                files = [];
+                renderFileList();
+                document.getElementById('clearListBtn').style.display = 'none';
+                document.getElementById('nextStepBtn').disabled = true;
+                showNotification('已清空所有文件');
+                document.getElementById('confirmModal').style.display = 'none';
+            });
+
+            document.getElementById('confirmNo').addEventListener('click', () => {
+                document.getElementById('confirmModal').style.display = 'none';
+            });
+
+            // 取消按钮 - 关闭弹窗
+            document.getElementById('cancelBtn').addEventListener('click', () => {
+                document.getElementById('watermarkModal').style.display = 'none';
+            });
+
+            // 下一步按钮事件
+            document.getElementById('nextStepBtn').addEventListener('click', () => {
+                if (files.length === 0) {
+                    showNotification('请先导入Excel文件');
+                    return;
+                }
+                
+                // 显示弹窗
+                document.getElementById('watermarkModal').style.display = 'flex';
+                
+                // 初始化弹窗状态
+                document.getElementById('processingStatus').style.display = 'none';
+                document.getElementById('resultArea').style.display = 'none';
+                document.getElementById('resultContent').innerHTML = '';
+                
+                // 重置表单
+                document.getElementById('watermarkText').value = 'sgtjjd';
+            });
+
+            // 返回主页面功能
+            document.getElementById('backToMain').addEventListener('click', function() {
+                window.location.href = '../../index.html';
+            });
+
+            // 更多菜单功能
+
+            // 1. 从文件中读取路径并导入
+            document.getElementById('readPathFromFile').addEventListener('click', function(e) {
+                e.preventDefault();
+
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = '.txt'; // 只允许选择文本文件
+                fileInput.onchange = async (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+
+                    try {
+                        // 读取文件内容
+                        const text = await file.text();
+                        const paths = text.split('\n').map(line => line.trim()).filter(path => path);
+
+                        if (paths.length === 0) {
+                            showNotification('文件中没有找到有效路径');
+                            return;
+                        }
+
+                        // 验证并处理每个路径
+                        let validCount = 0;
+                        for (const path of paths) {
+                            if (!path) continue;
+
+                            // 提取文件名和扩展名
+                            const fileName = path.split(/[/\\]/).pop();
+                            const ext = fileName.split('.').pop()?.toLowerCase();
+
+                            // 验证扩展名
+                            const validExtensions = ['xlsx', 'xls', 'xlsm', 'xlsb'];
+                            if (!ext || !validExtensions.includes(ext)) {
+                                console.warn(`跳过无效文件类型: ${fileName}`);
+                                continue;
+                            }
+
+                            // 模拟文件对象（实际应用中需要真实的文件访问）
+                            try {
+                                const mockFile = new File([''], fileName);
+                                const fileUrl = URL.createObjectURL(mockFile);
+
+                                files.push({
+                                    file: mockFile,
+                                    name: fileName,
+                                    path: path,
+                                    ext: ext,
+                                    created: new Date().toLocaleString(),
+                                    size: 0
+                                });
+                                validCount++;
+                            } catch (error) {
+                                console.error(`处理路径失败: ${path}`, error);
+                            }
+                        }
+
+                        if (validCount > 0) {
+                            renderFileList();
+                            document.getElementById('clearListBtn').style.display = 'inline-block';
+                            document.getElementById('nextStepBtn').disabled = false;
+                            showNotification(`成功从文件导入 ${validCount} 个路径`);
+                        } else {
+                            showNotification('未找到有效的Excel文件路径');
+                        }
+
+                    } catch (error) {
+                        console.error('读取文件失败:', error);
+                        showNotification('读取路径文件失败，请检查文件格式');
+                    }
+                };
+                fileInput.click();
+            });
+
+            // 2. 从系统剪贴板中自动导入路径
+            document.getElementById('importFromClipboard').addEventListener('click', async function(e) {
+                e.preventDefault();
+
+                try {
+                    // 读取剪贴板文本
+                    const text = await navigator.clipboard.readText();
+                    if (!text) {
+                        showNotification('剪贴板无有效内容');
+                        return;
+                    }
+
+                    const paths = text.split('\n').map(line => line.trim()).filter(path => path);
+                    let validCount = 0;
+
+                    // 验证并添加文件
+                    for (const path of paths) {
+                        if (!path) continue;
+
+                        // 提取文件名和扩展名
+                        const fileName = path.split(/[/\\]/).pop();
+                        const ext = fileName.split('.').pop()?.toLowerCase();
+
+                        // 验证扩展名
+                        const validExtensions = ['xlsx', 'xls', 'xlsm', 'xlsb'];
+                        if (!ext || !validExtensions.includes(ext)) {
+                            console.warn(`跳过无效文件类型: ${fileName}`);
+                            continue;
+                        }
+
+                        try {
+                            const mockFile = new File([''], fileName);
+                            const fileUrl = URL.createObjectURL(mockFile);
+
+                            files.push({
+                                file: mockFile,
+                                name: fileName,
+                                path: path,
+                                ext: ext,
+                                created: new Date().toLocaleString(),
+                                size: 0
+                            });
+                            validCount++;
+                        } catch (error) {
+                            console.error(`无效路径: ${path}`, error);
+                        }
+                    }
+
+                    if (validCount > 0) {
+                        renderFileList();
+                        document.getElementById('clearListBtn').style.display = 'inline-block';
+                        document.getElementById('nextStepBtn').disabled = false;
+                        showNotification(`成功从剪贴板导入 ${validCount} 个路径`);
+                    } else {
+                        showNotification('未找到有效的Excel文件路径');
+                    }
+
+                } catch (error) {
+                    showNotification('无法访问剪贴板，请手动复制路径');
+                    console.error('剪贴板访问失败:', error);
+                }
+            });
+
+            // 3. 导出列表
+            document.getElementById('exportList').addEventListener('click', function(e) {
+                e.preventDefault();
+
+                if (files.length === 0) {
+                    showNotification('没有任何数据需要导出');
+                    return;
+                }
+
+                try {
+                    // 创建Excel工作簿
+                    const workbook = XLSX.utils.book_new();
+
+                    // 创建表头
+                    const headers = ["序号", "文件名", "路径", "扩展名", "创建时间", "文件大小"];
+                    const data = [headers];
+
+                    // 将每个文件的信息写入行
+                    files.forEach((file, index) => {
+                        data.push([
+                            index + 1,
+                            file.name,
+                            file.path || file.name,
+                            file.ext,
+                            file.created,
+                            file.size || 0
+                        ]);
+                    });
+
+                    // 创建工作表
+                    const worksheet = XLSX.utils.aoa_to_sheet(data);
+                    XLSX.utils.book_append_sheet(workbook, worksheet, "文件列表");
+
+                    // 导出Excel文件
+                    XLSX.writeFile(workbook, "文件列表.xlsx");
+                    showNotification(`已导出 ${files.length} 个文件到 文件列表.xlsx`);
+
+                } catch (error) {
+                    console.error('导出失败:', error);
+                    showNotification('导出失败，请重试');
+                }
+            });
+
+            // 过滤和排序功能
+            // 点击过滤按钮时显示过滤容器
+            document.querySelector('.btn-filter').addEventListener('click', () => {
+                const container = document.querySelector('.filter-container');
+                container.style.display = container.style.display === 'block' ? 'none' : 'block';
+                
+                // 如果是第一次点击，设置默认值
+                if (!container.style.display || container.style.display === 'none') {
+                    container.style.display = 'block';
+                    document.getElementById('filterColumn').value = currentFilter.column;
+                    document.getElementById('filterInput').value = currentFilter.value;
+                }
+            });
+
+            // 应用过滤条件
+            document.getElementById('applyFilterBtn').addEventListener('click', () => {
+                const filterValue = document.getElementById('filterInput').value.trim();
+                if (!filterValue) {
+                    showNotification('请检查是否输入过滤条件！');
+                    return;
+                }
+                
+                const column = document.getElementById('filterColumn').value;
+                currentFilter = { column, value: filterValue.toLowerCase() };
+                
+                // 隐藏过滤框
+                const container = document.querySelector('.filter-container');
+                container.style.display = 'none';
+                
+                // 应用过滤
+                applyFilter();
+                showNotification(`已应用过滤条件: ${column} = ${filterValue}`);
+            });
+
+            // 重置过滤
+            document.getElementById('resetFilterBtn').addEventListener('click', () => {
+                document.getElementById('filterInput').value = '';
+                currentFilter = { column: 'name', value: '' };
+                
+                // 隐藏过滤框
+                const container = document.querySelector('.filter-container');
+                container.style.display = 'none';
+                
+                applyFilter();
+                showNotification('已重置过滤条件');
+            });
+
+            // 应用过滤
+            function applyFilter() {
+                const filterValue = currentFilter.value;
+                const filterColumn = currentFilter.column;
+                
+                // 遍历所有行，根据过滤条件显示/隐藏
+                const rows = document.querySelectorAll('#fileList tbody tr');
+                rows.forEach(row => {
+                    let cellValue = '';
+                    if (filterColumn === 'name') {
+                        cellValue = row.cells[1].textContent.toLowerCase();
+                    } else if (filterColumn === 'ext') {
+                        cellValue = row.cells[3].textContent.toLowerCase();
+                    } else if (filterColumn === 'created') {
+                        cellValue = row.cells[4].textContent.toLowerCase();
+                    } else if (filterColumn === 'modified') {
+                        cellValue = row.cells[5].textContent.toLowerCase();
+                    }
+                    
+                    if (filterValue && !cellValue.includes(filterValue)) {
+                        row.style.display = 'none';
+                    } else {
+                        row.style.display = 'table-row';
+                    }
+                });
+                
+                // 更新过滤按钮状态
+                updateFilterButton();
+            }
+
+            // 更新过滤按钮状态
+            function updateFilterButton() {
+                const filterBtn = document.querySelector('.btn-filter');
+                const filterValue = currentFilter.value;
+                
+                if (filterValue) {
+                    filterBtn.style.backgroundColor = '#1890ff';
+                    filterBtn.style.color = 'white';
+                } else {
+                    filterBtn.style.backgroundColor = '';
+                    filterBtn.style.color = '';
+                }
+            }
+
+            // 点击排序按钮时显示排序弹窗
+            document.querySelector('.btn-sort').addEventListener('click', () => {
+                const modal = document.getElementById('sortModal');
+                modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+                
+                // 设置当前值
+                document.getElementById('sortColumn').value = currentSort.column;
+                document.querySelector(`input[name="order"][value="${currentSort.direction}"]`).checked = true;
+            });
+
+            // 应用排序
+            document.getElementById('applySortBtn').addEventListener('click', () => {
+                const column = document.getElementById('sortColumn').value;
+                const order = document.querySelector('input[name="order"]:checked').value;
+                
+                currentSort = { column, direction: order };
+                
+                // 执行排序
+                applySort();
+                
+                // 隐藏弹窗
+                document.getElementById('sortModal').style.display = 'none';
+                
+                showNotification(`已按${column}进行${order === 'asc' ? '升序' : '降序'}排序`);
+            });
+
+            // 取消排序
+            document.getElementById('cancelSortBtn').addEventListener('click', () => {
+                document.getElementById('sortModal').style.display = 'none';
+            });
+
+            // 应用排序
+            function applySort() {
+                const sortColumn = currentSort.column;
+                const sortDirection = currentSort.direction;
+                
+                // 获取所有行
+                const rows = Array.from(document.querySelectorAll('#fileList tbody tr'));
+                
+                // 排序
+                rows.sort((a, b) => {
+                    let aValue = '';
+                    let bValue = '';
+                    
+                    if (sortColumn === 'name') {
+                        aValue = a.cells[1].textContent.toLowerCase();
+                        bValue = b.cells[1].textContent.toLowerCase();
+                    } else if (sortColumn === 'ext') {
+                        aValue = a.cells[3].textContent.toLowerCase();
+                        bValue = b.cells[3].textContent.toLowerCase();
+                    } else if (sortColumn === 'created') {
+                        // 将日期字符串转换为可比较的日期对象
+                        aValue = new Date(a.cells[4].textContent);
+                        bValue = new Date(b.cells[4].textContent);
+                    } else if (sortColumn === 'modified') {
+                        aValue = new Date(a.cells[5].textContent);
+                        bValue = new Date(b.cells[5].textContent);
+                    }
+                    
+                    // 比较
+                    if (aValue < bValue) return sortDirection === 'asc' ? -1 : 1;
+                    if (aValue > bValue) return sortDirection === 'asc' ? 1 : -1;
+                    return 0;
+                });
+                
+                // 重新渲染表格
+                const tbody = document.querySelector('#fileList tbody');
+                tbody.innerHTML = '';
+                rows.forEach(row => tbody.appendChild(row));
+                
+                // 更新排序按钮状态
+                updateSortButton();
+            }
+
+            // 更新排序按钮状态
+            function updateSortButton() {
+                const sortBtn = document.querySelector('.btn-sort');
+                // 可以根据需要添加排序按钮的视觉状态
+            }
+
+            // 确保过滤容器默认隐藏
+            document.querySelector('.filter-container').style.display = 'none';
+            document.getElementById('sortModal').style.display = 'none';
+
+
+            document.getElementById('watermarkText').addEventListener('input', function() {
+                // 可选：实时预览水印文字
+            });
+            
+            // ========== 新的执行按钮事件处理（调用后端API） ==========
+            document.getElementById('executeBtn').addEventListener('click', async function() {
+                const resultArea = document.getElementById('resultArea');
+                const resultContent = document.getElementById('resultContent');
+
+                // 获取水印类型
+                const watermarkType = document.querySelector('input[name="watermarkType"]:checked').value;
+
+                // 验证文件导入
+                if (!files || files.length === 0) {
+                    showNotification('请先导入Excel文件');
+                    resultArea.style.display = 'block';
+                    resultContent.innerHTML = '<p style="color: #ff4d4f;">错误：没有导入Excel文件</p>';
+                    return;
+                }
+
+                // 验证水印配置
+                if (watermarkType === 'text') {
+                    const watermarkText = document.getElementById('watermarkText').value;
+                    if (!watermarkText.trim()) {
+                        showNotification('请输入水印文字');
+                        return;
+                    }
+                } else {
+                    const imageFile = document.getElementById('watermarkImage').files[0];
+                    if (!imageFile) {
+                        showNotification('请上传水印图片');
+                        return;
+                    }
+                }
+
+                // 显示处理状态
+                document.getElementById('processingStatus').style.display = 'block';
+                resultArea.style.display = 'block';
+                resultContent.innerHTML = '<p>正在处理文件，请稍候...</p>';
+
+                let successCount = 0;
+                let errorCount = 0;
+                const details = [];
+
+                // 逐个处理文件
+                for (let i = 0; i < files.length; i++) {
+                    const fileWrapper = files[i];
+                    const file = fileWrapper.file;
+                    const fileName = fileWrapper.name || file.name;
+
+                    try {
+                        // 准备表单数据
+                        const formData = new FormData();
+                        formData.append('file', file);
+                        formData.append('watermark_type', watermarkType);
+
+                        if (watermarkType === 'text') {
+                            // 文字水印参数
+                            formData.append('text', document.getElementById('watermarkText').value);
+                            formData.append('font_size', document.getElementById('fontSize').value);
+                            formData.append('color', document.getElementById('textColor').value);
+                            formData.append('opacity', parseInt(document.getElementById('textOpacity').value) / 100);
+                            formData.append('rotation', document.getElementById('rotation').value);
+                            formData.append('position', document.getElementById('textPosition').value);
+                        } else {
+                            // 图片水印参数
+                            const imageFile = document.getElementById('watermarkImage').files[0];
+                            if (imageFile) {
+                                formData.append('image_file', imageFile);
+                            }
+                            formData.append('opacity', parseInt(document.getElementById('imageOpacity').value) / 100);
+                            formData.append('scale', parseInt(document.getElementById('imageScale').value) / 100);
+                            formData.append('position', document.getElementById('imagePosition').value);
+                        }
+
+                        // 调用新的API端点
+                        const response = await fetch(CONFIG.API_BASE + CONFIG.ENDPOINTS.INSERT_WATERMARK, {
+                            method: 'POST',
+                            body: formData
+                        });
+
+                        if (!response.ok) {
+                            const errorData = await response.json();
+                            throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
+                        }
+
+                        // 下载处理后的文件
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `watermarked_${fileName}`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        window.URL.revokeObjectURL(url);
+
+                        successCount++;
+                        details.push(`✅ ${fileName} 水印添加成功`);
+                    } catch (error) {
+                        console.error(`处理文件 ${fileName} 时出错:`, error);
+                        errorCount++;
+                        details.push(`❌ ${fileName} 处理失败: ${error.message || error}`);
+                    }
+                }
+
+                // 显示处理结果
+                let watermarkInfo = '';
+                if (watermarkType === 'text') {
+                    watermarkInfo = `水印文字：${document.getElementById('watermarkText').value}，字体大小：${document.getElementById('fontSize').value}px`;
+                } else {
+                    watermarkInfo = `图片水印（透明度：${document.getElementById('imageOpacity').value}%，缩放：${document.getElementById('imageScale').value}%）`;
+                }
+
+                resultContent.innerHTML = `
+                    <p style="color: #52c41a; margin-top: 10px;">处理完成！</p>
+                    <p>${watermarkInfo}</p>
+                    <p>成功：${successCount} 个文件，失败：${errorCount} 个文件</p>
+                    <ul style="margin-top: 10px;">
+                        ${details.map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+                `;
+
+                // 隐藏处理状态
+                document.getElementById('processingStatus').style.display = 'none';
+
+                showNotification(`已处理 ${files.length} 个文件`);
+            });
+        
+        });
+    </script>
+</body>
+</html>

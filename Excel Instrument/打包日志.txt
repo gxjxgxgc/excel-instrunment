@@ -1,0 +1,231 @@
+================================================================================
+开始打包 Excel Instrument
+================================================================================
+参数列表:
+  [0] pyinstaller
+  [1] --name=Excel_Instrument
+  [2] --onefile
+  [3] --noconsole
+  [4] --clean
+  [5] --noconfirm
+  [6] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\index.html;.
+  [7] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\tutorial.html;.
+  [8] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\function_pages;function_pages
+  [9] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\functions;functions
+  [10] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\src;src
+  [11] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\.env;.
+  [12] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\config.py;.
+  [13] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\instance;instance
+  [14] --hidden-import=flask
+  [15] --hidden-import=flask_cors
+  [16] --hidden-import=pandas
+  [17] --hidden-import=openpyxl
+  [18] --hidden-import=openpyxl.drawing.image
+  [19] --hidden-import=openpyxl.utils
+  [20] --hidden-import=docx
+  [21] --hidden-import=PIL
+  [22] --hidden-import=PIL.Image
+  [23] --hidden-import=PIL.ImageDraw
+  [24] --hidden-import=PIL.ImageFont
+  [25] --hidden-import=werkzeug.serving
+  [26] --hidden-import=bcrypt
+  [27] --hidden-import=flask_jwt_extended
+  [28] --hidden-import=flask_sqlalchemy
+  [29] --hidden-import=redis
+  [30] --hidden-import=celery
+  [31] --hidden-import=flask_caching
+  [32] --hidden-import=prometheus_client
+  [33] --hidden-import=prometheus_flask_exporter
+  [34] --hidden-import=sentry_sdk
+  [35] --hidden-import=auth.models
+  [36] --hidden-import=auth.routes
+  [37] --hidden-import=auth.utils
+  [38] --hidden-import=services
+  [39] --hidden-import=services.watermark_service
+  [40] --hidden-import=monitoring
+  [41] --hidden-import=config
+  [42] --exclude-module=tkinter
+  [43] --exclude-module=matplotlib
+  [44] --exclude-module=unittest
+  [45] --exclude-module=test
+  [46] --exclude-module=tests
+  [47] --exclude-module=pydoc
+  [48] c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\server_launcher.py
+================================================================================
+打包失败，返回码: 1
+错误输出:
+464 INFO: PyInstaller: 6.17.0, contrib hooks: 2025.11
+464 INFO: Python: 3.10.19 (conda)
+475 INFO: Platform: Windows-10-10.0.19045-SP0
+475 INFO: Python environment: D:\JetBrains\pycharm2024\anaconda3
+476 INFO: wrote c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\Excel_Instrument.spec
+479 INFO: Removing temporary files and cleaning cache in C:\Users\Administrator\AppData\Local\pyinstaller
+490 INFO: Module search paths (PYTHONPATH):
+['D:\\JetBrains\\pycharm2024\\anaconda3\\Scripts\\pyinstaller.exe',
+ 'D:\\JetBrains\\pycharm2024\\anaconda3\\python310.zip',
+ 'D:\\JetBrains\\pycharm2024\\anaconda3\\DLLs',
+ 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib',
+ 'D:\\JetBrains\\pycharm2024\\anaconda3',
+ 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages',
+ 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\win32',
+ 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\win32\\lib',
+ 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\Pythonwin',
+ 'c:\\Users\\Administrator\\Desktop\\Excel Instrument 2.7.10.3 (2) (2)\\Excel '
+ 'Instrument']
+1143 INFO: Appending 'datas' from .spec
+1151 INFO: checking Analysis
+1151 INFO: Building Analysis because Analysis-00.toc is non existent
+1151 INFO: Looking for Python shared library...
+1151 INFO: Using Python shared library: D:\JetBrains\pycharm2024\anaconda3\python310.dll
+1151 INFO: Running Analysis Analysis-00.toc
+1151 INFO: Target bytecode optimization level: 0
+1151 INFO: Initializing module dependency graph...
+1152 INFO: Initializing module graph hook caches...
+1182 INFO: Analyzing modules for base_library.zip ...
+2489 INFO: Processing standard module hook 'hook-heapq.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+2562 INFO: Processing standard module hook 'hook-encodings.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+4268 INFO: Processing standard module hook 'hook-pickle.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+5486 INFO: Caching module dependency graph...
+5565 INFO: Analyzing c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\server_launcher.py
+5992 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+5993 INFO: SetuptoolsInfo: initializing cached setuptools info...
+11623 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+11735 INFO: Processing standard module hook 'hook-xml.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+11935 INFO: Processing standard module hook 'hook-_ctypes.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+12685 INFO: Processing standard module hook 'hook-cryptography.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+14315 INFO: hook-cryptography: cryptography uses dynamically-linked OpenSSL: 'D:\\msys2\\msys64\\ucrt64\\bin\\libssl-3-x64.dll'
+14552 INFO: Processing standard module hook 'hook-bcrypt.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+14815 INFO: Processing standard module hook 'hook-platform.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+14870 INFO: Processing standard module hook 'hook-sysconfig.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+15162 INFO: Processing standard module hook 'hook-difflib.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+15382 INFO: Processing standard module hook 'hook-jinja2.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+15767 INFO: Processing pre-safe-import-module hook 'hook-importlib_metadata.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+15767 INFO: Setuptools: 'importlib_metadata' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.importlib_metadata'!
+15772 INFO: Processing standard module hook 'hook-setuptools.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+15783 INFO: Processing pre-safe-import-module hook 'hook-distutils.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+15783 INFO: Processing pre-find-module-path hook 'hook-distutils.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+16057 INFO: Processing standard module hook 'hook-distutils.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+16076 INFO: Processing standard module hook 'hook-distutils.util.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+16109 INFO: Processing standard module hook 'hook-_osx_support.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+16131 INFO: Processing pre-safe-import-module hook 'hook-packaging.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+16250 INFO: Processing pre-safe-import-module hook 'hook-jaraco.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+16250 INFO: Setuptools: 'jaraco' appears to be a full setuptools-vendored copy - creating alias to 'setuptools._vendor.jaraco'!
+16259 INFO: Processing standard module hook 'hook-setuptools._vendor.jaraco.text.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+16270 INFO: Processing pre-safe-import-module hook 'hook-importlib_resources.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+16278 INFO: Processing pre-safe-import-module hook 'hook-more_itertools.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+16278 INFO: Setuptools: 'more_itertools' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.more_itertools'!
+16400 INFO: Processing pre-safe-import-module hook 'hook-backports.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+16400 INFO: Setuptools: 'backports' appears to be a partial setuptools-vendored copy - extending search paths to ['D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\backports', 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\setuptools\\_vendor\\backports']!
+16401 INFO: Processing standard module hook 'hook-backports.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+16401 INFO: Processing pre-safe-import-module hook 'hook-backports.tarfile.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+16402 INFO: Setuptools: 'backports.tarfile' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.backports.tarfile'!
+16771 INFO: Processing pre-safe-import-module hook 'hook-tomli.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+17268 INFO: Processing pre-safe-import-module hook 'hook-wheel.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+17429 INFO: Processing standard module hook 'hook-pkg_resources.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+18032 INFO: Processing pre-safe-import-module hook 'hook-platformdirs.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+18040 INFO: Processing standard module hook 'hook-platformdirs.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+18144 INFO: Processing standard module hook 'hook-setuptools._vendor.importlib_metadata.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+18146 INFO: Processing pre-safe-import-module hook 'hook-zipp.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+18147 INFO: Setuptools: 'zipp' appears to be a setuptools-vendored copy - creating alias to 'setuptools._vendor.zipp'!
+18372 INFO: Processing standard module hook 'hook-sqlalchemy.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+22386 INFO: Processing standard module hook 'hook-sentry_sdk.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+22889 INFO: Processing standard module hook 'hook-urllib3.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+22923 INFO: Processing pre-safe-import-module hook 'hook-urllib3.packages.six.moves.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+23612 INFO: Processing standard module hook 'hook-certifi.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+24589 INFO: Processing standard module hook 'hook-charset_normalizer.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+26229 INFO: Processing standard module hook 'hook-pycparser.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+27057 INFO: Processing standard module hook 'hook-psutil.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+27978 INFO: Processing standard module hook 'hook-zoneinfo.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+28636 INFO: Processing standard module hook 'hook-dateutil.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+28709 INFO: Processing pre-safe-import-module hook 'hook-six.moves.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+29522 INFO: Processing standard module hook 'hook-wcwidth.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+30288 INFO: Processing standard module hook 'hook-xml.dom.domreg.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+30704 INFO: Processing standard module hook 'hook-shelve.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+31088 INFO: Processing standard module hook 'hook-pandas.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+32583 INFO: Processing standard module hook 'hook-numpy.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+34876 INFO: Processing standard module hook 'hook-pytz.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+37298 INFO: Processing standard module hook 'hook-pandas.io.formats.style.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+39606 INFO: Processing standard module hook 'hook-pandas.plotting.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+40056 INFO: Processing standard module hook 'hook-openpyxl.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+40162 INFO: Processing standard module hook 'hook-lxml.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+40781 INFO: Processing standard module hook 'hook-lxml.etree.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+40789 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+41487 INFO: Processing standard module hook 'hook-PIL.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+41560 INFO: Processing standard module hook 'hook-PIL.Image.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+42435 INFO: Processing standard module hook 'hook-PIL.ImageFilter.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+43907 INFO: Processing standard module hook 'hook-sqlite3.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+44503 INFO: Processing standard module hook 'hook-pandas.io.clipboard.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+45556 INFO: Processing standard module hook 'hook-docx.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+46182 INFO: Analyzing hidden import 'flask_caching'
+46265 INFO: Analyzing hidden import 'prometheus_flask_exporter'
+46297 INFO: Processing module hooks (post-graph stage)...
+46298 WARNING: Hidden import "charset_normalizer.md__mypyc" not found!
+46497 INFO: Processing standard module hook 'hook-lxml.isoschematron.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+47569 INFO: Processing standard module hook 'hook-PIL.SpiderImagePlugin.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+48124 INFO: Processing standard module hook 'hook-sqlalchemy.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks'
+48498 WARNING: Hidden import "pysqlite2" not found!
+48499 WARNING: Hidden import "MySQLdb" not found!
+48499 WARNING: Hidden import "psycopg2" not found!
+49446 INFO: Processing standard module hook 'hook-lxml.objectify.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+49447 INFO: Processing standard module hook 'hook-tzdata.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+50299 INFO: Performing binary vs. data reclassification (1318 entries)
+50396 INFO: Looking for ctypes DLLs
+50465 INFO: Analyzing run-time hooks ...
+50479 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+50482 INFO: Including run-time hook 'pyi_rth_cryptography_openssl.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+50482 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+50484 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+50486 INFO: Including run-time hook 'pyi_rth_setuptools.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+50487 INFO: Including run-time hook 'pyi_rth_pkgres.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+50492 INFO: Including run-time hook 'pyi_rth_traitlets.py' from 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+50605 INFO: Creating base_library.zip...
+50635 INFO: Looking for dynamic libraries
+D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\PyInstaller\building\build_main.py:227: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  __import__(package)
+53483 INFO: Extra DLL search directories (AddDllDirectory): ['D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\numpy.libs', 'D:\\JetBrains\\pycharm2024\\anaconda3\\lib\\site-packages\\pandas.libs']
+53483 INFO: Extra DLL search directories (PATH): []
+55352 INFO: Warnings written to c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\build\Excel_Instrument\warn-Excel_Instrument.txt
+55885 INFO: Graph cross-reference written to c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\build\Excel_Instrument\xref-Excel_Instrument.html
+56045 INFO: checking PYZ
+56045 INFO: Building PYZ because PYZ-00.toc is non existent
+56045 INFO: Building PYZ (ZlibArchive) c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\build\Excel_Instrument\PYZ-00.pyz
+57766 INFO: Building PYZ (ZlibArchive) c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\build\Excel_Instrument\PYZ-00.pyz completed successfully.
+57891 INFO: checking PKG
+57892 INFO: Building PKG because PKG-00.toc is non existent
+57892 INFO: Building PKG (CArchive) Excel_Instrument.pkg
+67049 INFO: Building PKG (CArchive) Excel_Instrument.pkg completed successfully.
+67099 INFO: Bootloader D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+67099 INFO: checking EXE
+67099 INFO: Building EXE because EXE-00.toc is non existent
+67099 INFO: Building EXE from EXE-00.toc
+Traceback (most recent call last):
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "D:\JetBrains\pycharm2024\anaconda3\Scripts\pyinstaller.exe\__main__.py", line 7, in <module>
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\PyInstaller\__main__.py", line 231, in _console_script_run
+    run()
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\PyInstaller\__main__.py", line 215, in run
+    run_build(pyi_config, spec_file, **vars(args))
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\PyInstaller\__main__.py", line 70, in run_build
+    PyInstaller.building.build_main.main(pyi_config, spec_file, **kwargs)
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\PyInstaller\building\build_main.py", line 1272, in main
+    build(specfile, distpath, workpath, clean_build)
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\PyInstaller\building\build_main.py", line 1210, in build
+    exec(code, spec_namespace)
+  File "c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\Excel_Instrument.spec", line 19, in <module>
+    exe = EXE(
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\PyInstaller\building\api.py", line 675, in __init__
+    self.__postinit__()
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\PyInstaller\building\datastruct.py", line 184, in __postinit__
+    self.assemble()
+  File "D:\JetBrains\pycharm2024\anaconda3\lib\site-packages\PyInstaller\building\api.py", line 769, in assemble
+    os.remove(self.name)
+PermissionError: [WinError 5] 拒绝访问。: 'c:\\Users\\Administrator\\Desktop\\Excel Instrument 2.7.10.3 (2) (2)\\Excel Instrument\\dist\\Excel_Instrument.exe'
+
+
+================================================================================
+打包失败！
+================================================================================
+请检查错误信息并重试

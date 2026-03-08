@@ -1,0 +1,13 @@
+正在检查Python环境...
+Traceback (most recent call last):
+  File "c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\check_dependencies.py", line 8, in <module>
+    import flask
+ModuleNotFoundError: No module named 'flask'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\check_dependencies.py", line 11, in <module>
+    print(f"\u2717 Flask: {e}")
+    ~~~~~^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'gbk' codec can't encode character '\u2717' in position 0: illegal multibyte sequence

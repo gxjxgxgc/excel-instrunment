@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>导入Excel规则修改Excel内容 - Excel工具箱</title>
+    <!-- 添加SheetJS库（处理Excel的核心） -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="../../src/css/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 搜索框导航栏 -->
+        <header class="search-navbar">
+            <div class="logo-container">
+                <div class="logo">Excel工具箱</div>
+                <div class="subtitle">Instrument</div>
+            </div>
+            <span class="version">Excel工具箱v0.13.0</span>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索功能...">
+                <button id="searchBtn">搜索</button>
+            </div>
+            <div class="user-actions">
+                <button class="auth-btn" id="authBtn">登录/注册</button>
+                <button class="icon-btn" id="messageBtn">💬</button>
+                <button class="icon-btn" id="settingsBtn">⚙️</button>
+            </div>
+            <div class="window-controls">
+                <button class="window-btn" id="minimizeBtn">-</button>
+                <button class="window-btn" id="maximizeBtn">□</button>
+                <button class="window-btn" id="closeBtn">×</button>
+            </div>
+        </header>
+        
+        <div class="container">
+            <!-- 导入Excel规则功能区 -->
+            <main class="content-area">
+                <div class="function-detail">
+                    <!-- 页面标题与操作区 -->
+                    <div class="page-header">
+                        <button id="backToMain" class="back-btn">返回主面板</button>
+                        <h1 class="page-title">导入Excel规则修改Excel内容</h1>
+                        <div class="header-actions">
+                            <button id="importRulesFromExcelBtn" class="btn-primary file-upload-btn" aria-label="从Excel中导入规则" title="支持.xlsx, .xls, .xlsm格式">从Excel中导入待处理信息</button>
+                            <button id="clearListBtn" class="btn-clear" style="display: none;" aria-label="清空所有规则" title="此操作将清空所有规则，需确认">清空列表</button>
+                        </div>
+                    </div>
+
+                    <!-- 文件列表表格 -->
+                    <table class="file-list" id="fileList">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px; text-align: center;">序号</th>
+                                <th style="width: 200px; text-align: left;">查找内容</th>
+                                <th style="width: 200px; text-align: left;">替换内容</th>
+                                <th style="width: 100px; text-align: center;">正则表达式</th>
+                                <th style="width: 100px; text-align: center;">多行模式</th>
+                                <th style="width: 100px; text-align: center;">忽略大小写</th>
+                                <th style="width: 100px; text-align: center;">整字匹配</th>
+                                <th style="width: 100px; text-align: center;">操作</th>
+                                <th style="width: 100px; text-align: center; position: relative;">
+                                    <div class="filter-container" style="display: none;">
+                                        <select id="filterColumn">
+                                            <option value="find">查找内容</option>
+                                            <option value="replace">替换内容</option>
+                                            <option value="isRegex">正则表达式</option>
+                                        </select>
+                                        <input type="text" id="filterInput" placeholder="输入过滤条件">
+                                        <div style="display: flex; gap: 5px; margin-top: 5px;">
+                                            <button id="applyFilterBtn" style="flex: 1; padding: 3px 5px; font-size: 0.8rem;">应用</button>
+                                            <button id="resetFilterBtn" style="flex: 1; padding: 3px 5px; font-size: 0.8rem;">重置</button>
+                                        </div>
+                                    </div>
+                                    <button class="btn-filter" aria-label="过滤规则列表" aria-pressed="false" title="按条件筛选规则">过滤</button>
+                                    <button class="btn-sort" aria-label="排序规则列表" aria-pressed="false" title="按字段排序规则">排序</button>
+                                    
+                                    <!-- 排序弹窗 -->
+                                    <div class="sort-modal" id="sortModal" style="display: none;">
+                                        <h4>排序选项</h4>
+                                        <div class="sort-option">
+                                            <label for="sortColumn">排序字段:</label>
+                                            <select id="sortColumn">
+                                                <option value="find">查找内容</option>
+                                                <option value="replace">替换内容</option>
+                                                <option value="isRegex">正则表达式</option>
+                                            </select>
+                                        </div>
+                                        <div class="sort-option">
+                                            <label>排序方式:</label>
+                                            <div class="radio-group">
+                                                <label><input type="radio" name="order" value="asc" checked> 升序</label>
+                                                <label><input type="radio" name="order" value="desc"> 降序</label>
+                                            </div>
+                                        </div>
+                                        <div class="sort-actions">
+                                            <button id="applySortBtn" class="modal-action-btn primary">确认</button>
+                                            <button id="cancelSortBtn" class="modal-action-btn secondary">取消</button>
+                                        </div>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+
+
+
+                    <!-- 下一步按钮 -->
+                    <div class="action-footer">
+                        <button id="nextStepBtn" class="btn-next" disabled aria-label="下一步：设置规则应用范围" aria-disabled="true">下一步</button>
+                    </div>
+
+                    <div id="rulesModal" class="rules-modal-overlay" style="display: none;">
+                        <div class="rules-modal-content">
+                            <div class="rules-modal-header">
+                                <h2>导入Excel规则并批量修改或删除Excel内容</h2>
+                                <button id="closeRulesModalBtn" class="modal-close-btn">×</button>
+                            </div>
+                            <div class="function-controls">
+                                <p class="function-description">按步骤导入Excel规则并批量修改或删除Excel内容</p>
+                                <div class="rules-config-section">
+                                    <input type="file" id="rulesFile" accept=".xlsx,.xls,.xlsm" style="display: none;">
+                                    <div class="control-tip">模板中的查找内容、替换内容等信息已在上一步导入。</div>
+                                    <h3>1️⃣ 设置 Excel 处理范围</h3>
+                                    <div class="control-section">
+                                        <div class="control-item">
+                                            <label>
+                                                <input type="checkbox" id="modifyCellContent" checked>
+                                                修改单元格内容
+                                            </label>
+                                        </div>
+                                        <div class="control-item">
+                                            <label>
+                                                <input type="checkbox" id="modifySheetName">
+                                                工作表Sheet的名称
+                                            </label>
+                                        </div>
+                                        <div class="control-item">
+                                            <span>处理数据类型：</span>
+                                            <div class="data-type-options">
+            <label><input type="checkbox" id="handleText" checked> 文本</label>
+            <label><input type="checkbox" id="handleNumber" checked> 数字</label>
+            <label><input type="checkbox" id="handleDate" checked> 日期</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <h3>2️⃣ 其他选项</h3>
+                                    <div class="control-section">
+                                        <div class="control-item">
+                                            <label>
+                                                <input type="checkbox" id="preserveWhitespace">
+                                                保留规则前后空白文本
+                                            </label>
+                                            <div class="control-tip">默认会删除规则前后的空格，如需精确替换空白内容请勾选。</div>
+                                        </div>
+                                    </div>
+                                    <h3>3️⃣ 选择要处理的Excel文件</h3>
+                                    <div class="control-section">
+                                        <div class="control-item">
+                                            <input type="file" id="excelFilesToProcess" accept=".xlsx,.xls,.xlsm" multiple style="display: none;">
+                                            <button type="button" id="selectExcelFilesBtn" class="btn-primary file-upload-btn" aria-label="选择Excel文件" title="支持.xlsx, .xls, .xlsm, .xlsb格式">选择Excel文件</button>
+                                            <span id="selectedFilesCount" style="margin-left: 10px; color: #666;">未选择文件</span>
+                                        </div>
+                                    </div>
+                                    <h3>4️⃣ 开始处理</h3>
+                                    <div class="action-buttons">
+                                        <button id="executeBtn" class="action-btn primary">开始批量修改并导出</button>
+                                    </div>
+                                    <div class="result-section">
+                                        <h3>执行结果</h3>
+                                        <div id="resultArea" class="result-area">
+                                            <p>等待执行操作...</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 通知弹窗（3秒自动消失） -->
+    <div id="notification" class="notification" style="
+        position: fixed; top: 20px; right: 20px;
+        background: #28a745; color: white; padding: 12px 20px;
+        border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 1000; display: none;
+    "></div>
+
+    <!-- 清空确认弹窗（模态框） -->
+    <div id="confirmModal" style="
+        display: none; position: fixed; top: 0; left: 0;
+        width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+        z-index: 1001; justify-content: center; align-items: center;
+    ">
+        <div style="background: white; padding: 20px; border-radius: 8px; text-align: center;">
+            <p>是否清空所有已添加的规则？</p>
+            <button id="confirmYes" style="margin: 5px; padding: 6px 12px; background: #1890ff; color: white; border: none; border-radius: 4px;">确定</button>
+            <button id="confirmNo" style="margin: 5px; padding: 6px 12px; background: #ccc; border: none; border-radius: 4px;">取消</button>
+        </div>
+    </div>
+
+    <script src="../../src/js/main.js"></script>
+    <script>
+        // 全局变量
+        let files = []; // 存储已导入的文件信息
+        let rulesData = { rules: [], count: 0 }; // 存储从规则Excel中解析出的规则
+        
+        // 添加过滤和排序相关的全局变量
+        let currentFilter = {
+            column: 'find',
+            value: ''
+        };
+
+        let currentSort = {
+            column: 'find',
+            direction: 'asc' // 'asc' 或 'desc'
+        };
+
+        
+
+        // 渲染规则列表
+        function renderFileList() {
+            const tbody = document.querySelector('#fileList tbody');
+            tbody.innerHTML = '';
+            
+            if (rulesData.rules.length === 0) {
+                // 显示优化的空状态
+                const row = tbody.insertRow();
+                row.className = 'empty';
+                row.innerHTML = '<td colspan="8" style="text-align: center; color: #999; padding: 40px;">暂无规则数据，请导入Excel规则</td>';
+            } else {
+                rulesData.rules.forEach((rule, index) => {
+                    const row = tbody.insertRow();
+                    
+                    const formatBoolean = (value) => {
+                        return value ? '是' : '否';
+                    };
+
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td title="${rule.find}">${rule.find.length > 30 ? rule.find.substring(0, 30) + '...' : rule.find}</td>
+                        <td title="${rule.replace}">${rule.replace.length > 30 ? rule.replace.substring(0, 30) + '...' : rule.replace}</td>
+                        <td style="text-align: center;">${formatBoolean(rule.isRegex)}</td>
+                        <td style="text-align: center;">${formatBoolean(rule.isMultiline)}</td>
+                        <td style="text-align: center;">${formatBoolean(rule.ignoreCase)}</td>
+                        <td style="text-align: center;">${formatBoolean(rule.wholeWord)}</td>
+                        <td><button onclick="removeRule(${index})" class="btn-delete">删除</button></td>
+                    `;
+                });
+            }
+
+            // 始终显示表格
+            document.getElementById('fileList').style.display = 'table';
+        }
+
+        // 删除单个规则
+        function removeRule(index) {
+            console.log('删除规则，索引:', index);
+            
+            rulesData.rules.splice(index, 1);
+            rulesData.count = rulesData.rules.length;
+            renderFileList();
+            
+            if (rulesData.rules.length === 0) {
+                document.getElementById('clearListBtn').style.display = 'none';
+                document.getElementById('nextStepBtn').disabled = true;
+            }
+            showNotification('已删除规则');
+        }
+
+        // 显示通知
+        function showNotification(msg) {
+            const notif = document.getElementById('notification');
+            notif.textContent = msg;
+            notif.style.display = 'block';
+            setTimeout(() => notif.style.display = 'none', 3000);
+        }
+
+        function readFileAsArrayBuffer(file) {
+            return new Promise(function(resolve, reject) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    resolve(e.target.result);
+                };
+                reader.onerror = function(e) {
+                    reject(e);
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        function escapeRegExp(str) {
+            return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function applyRulesToSheet(sheet, rules, options) {
+            if (!sheet || !sheet['!ref'] || !rules || !rules.length) return;
+            const range = XLSX.utils.decode_range(sheet['!ref']);
+            const modifyCellContent = !options || options.modifyCellContent;
+            const handleText = !options || options.handleText;
+            const preserveWhitespace = options && options.preserveWhitespace;
+            if (!modifyCellContent || !handleText) return;
+            for (let r = range.s.r; r <= range.e.r; r++) {
+                for (let c = range.s.c; c <= range.e.c; c++) {
+                    const cellAddress = XLSX.utils.encode_cell({ c: c, r: r });
+                    const cell = sheet[cellAddress];
+                    if (!cell) continue;
+                    if (cell.t !== 's' && cell.t !== 'str') continue;
+                    let cellValue = cell.v != null ? String(cell.v) : '';
+                    for (let i = 0; i < rules.length; i++) {
+                        const rule = rules[i];
+                        const rawFind = rule && rule.find != null ? String(rule.find) : '';
+                        const rawReplace = rule && rule.replace != null ? String(rule.replace) : '';
+                        const find = preserveWhitespace ? rawFind : rawFind.trim();
+                        const replace = preserveWhitespace ? rawReplace : rawReplace.trim();
+                        if (!find) continue;
+                        if (rule.isRegex) {
+                            let flags = '';
+                            if (rule.ignoreCase) flags += 'i';
+                            if (rule.isMultiline) flags += 'm';
+                            let regex;
+                            try {
+                                regex = new RegExp(find, flags);
+                            } catch (e) {
+                                continue;
+                            }
+                            cellValue = cellValue.replace(regex, replace);
+                        } else {
+                            if (rule.wholeWord) {
+                                let flags = '';
+                                if (rule.ignoreCase) flags += 'i';
+                                const pattern = '\\b' + escapeRegExp(find) + '\\b';
+                                let regex;
+                                try {
+                                    regex = new RegExp(pattern, flags);
+                                } catch (e) {
+                                    continue;
+                                }
+                                cellValue = cellValue.replace(regex, replace);
+                            } else {
+                                if (rule.ignoreCase) {
+                                    const pattern = escapeRegExp(find);
+                                    const regex = new RegExp(pattern, 'gi');
+                                    cellValue = cellValue.replace(regex, replace);
+                                } else {
+                                    cellValue = cellValue.split(find).join(replace);
+                                }
+                            }
+                        }
+                    }
+                    cell.v = cellValue;
+                    if (cell.w != null) {
+                        cell.w = cellValue;
+                    }
+                }
+            }
+        }
+
+        function saveBlobAsFile(blob, filename) {
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(function() {
+                URL.revokeObjectURL(link.href);
+            }, 1000);
+        }
+
+        async function modifyExcelFiles() {
+            const modifyCellContentCheckbox = document.getElementById('modifyCellContent');
+            const handleTextCheckbox = document.getElementById('handleText');
+            const preserveWhitespaceCheckbox = document.getElementById('preserveWhitespace');
+            const excelFilesInput = document.getElementById('excelFilesToProcess');
+            const selectedFiles = excelFilesInput && excelFilesInput.files ? Array.from(excelFilesInput.files) : [];
+            if (!selectedFiles || selectedFiles.length === 0) {
+                showNotification('请先选择要处理的Excel文件');
+                return;
+            }
+            if (!rulesData || !rulesData.rules || !Array.isArray(rulesData.rules) || rulesData.rules.length === 0) {
+                showNotification('请先导入规则Excel');
+                return;
+            }
+            if (typeof XLSX === 'undefined') {
+                showNotification('未加载Excel处理库，无法批量修改');
+                return;
+            }
+            const modifyCellContent = modifyCellContentCheckbox ? modifyCellContentCheckbox.checked : true;
+            const handleText = handleTextCheckbox ? handleTextCheckbox.checked : true;
+            const preserveWhitespace = preserveWhitespaceCheckbox ? preserveWhitespaceCheckbox.checked : false;
+            const resultArea = document.getElementById('resultArea');
+            if (resultArea) {
+                resultArea.innerHTML = '<p style="color: #1890ff; margin-top: 10px;">开始批量修改Excel文件...</p>';
+            }
+            let processedCount = 0;
+            const totalFiles = selectedFiles.length;
+            const rules = rulesData.rules;
+            for (let i = 0; i < selectedFiles.length; i++) {
+                const fileObj = selectedFiles[i];
+                const fileName = fileObj.name;
+                if (!rules || !rules.length) {
+                    if (resultArea) {
+                        resultArea.innerHTML += '<p style="color: #faad14; margin-top: 10px;">没有可用的规则，跳过处理。</p>';
+                    }
+                    continue;
+                }
+                if (!fileObj) {
+                    if (resultArea) {
+                        resultArea.innerHTML += '<p style="color: #ff4d4f; margin-top: 10px;">文件 ' + fileName + ' 未在当前会话中选择，无法处理。</p>';
+                    }
+                    continue;
+                }
+                try {
+                    const data = await readFileAsArrayBuffer(fileObj);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    workbook.SheetNames.forEach(function(sheetName) {
+                        const sheet = workbook.Sheets[sheetName];
+                        applyRulesToSheet(sheet, rules, {
+                            modifyCellContent: modifyCellContent,
+                            handleText: handleText,
+                            preserveWhitespace: preserveWhitespace
+                        });
+                    });
+                    const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+                    const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                    const baseName = fileName.replace(/\.[^/.]+$/, '');
+                    const finalName = baseName + '_modified.xlsx';
+                    saveBlobAsFile(blob, finalName);
+                    processedCount++;
+                    if (resultArea) {
+                        resultArea.innerHTML = '<p style="color: #52c41a; margin-top: 10px;">已处理 ' + processedCount + ' / ' + totalFiles + ' 个文件</p>' +
+                            '<p>当前文件: ' + fileName + '</p>';
+                    }
+                } catch (error) {
+                    console.error('处理文件 ' + fileName + ' 出错:', error);
+                    if (resultArea) {
+                        resultArea.innerHTML += '<p style="color: #ff4d4f; margin-top: 10px;">处理文件 ' + fileName + ' 时出错: ' + error.message + '</p>';
+                    }
+                }
+            }
+            if (resultArea) {
+                resultArea.innerHTML += '<p style="color: #52c41a; margin-top: 10px;">批量修改完成！已自动下载所有文件。</p>';
+            }
+            showNotification('批量修改完成！');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化渲染空表格
+            renderFileList();
+
+
+            // 清空列表按钮事件
+            document.getElementById('clearListBtn').addEventListener('click', () => {
+                if (rulesData.rules.length === 0) return;
+                document.getElementById('confirmModal').style.display = 'flex';
+            });
+
+            // 清空确认弹窗事件
+            document.getElementById('confirmYes').addEventListener('click', () => {
+                console.log('清空所有规则');
+                
+                rulesData.rules = [];
+                rulesData.count = 0;
+                renderFileList();
+                document.getElementById('clearListBtn').style.display = 'none';
+                document.getElementById('nextStepBtn').disabled = true;
+                showNotification('已清空所有规则');
+                document.getElementById('confirmModal').style.display = 'none';
+            });
+
+            document.getElementById('confirmNo').addEventListener('click', () => {
+                document.getElementById('confirmModal').style.display = 'none';
+            });
+
+            document.getElementById('nextStepBtn').addEventListener('click', () => {
+                if (rulesData.rules.length === 0) {
+                    showNotification('请先导入Excel规则');
+                    return;
+                }
+                const rulesModal = document.getElementById('rulesModal');
+                if (rulesModal) {
+                    rulesModal.style.display = 'flex';
+                }
+                showNotification('请设置导入规则参数');
+            });
+
+            const closeRulesModalBtn = document.getElementById('closeRulesModalBtn');
+            const rulesModal = document.getElementById('rulesModal');
+            if (closeRulesModalBtn && rulesModal) {
+                closeRulesModalBtn.addEventListener('click', () => {
+                    rulesModal.style.display = 'none';
+                });
+                rulesModal.addEventListener('click', (e) => {
+                    if (e.target === rulesModal) {
+                        rulesModal.style.display = 'none';
+                    }
+                });
+            }
+
+            document.getElementById('backToMain').addEventListener('click', function() {
+                window.location.href = '../../index.html';
+            });
+
+            // 过滤和排序功能
+            // 点击过滤按钮时显示过滤容器
+            document.querySelector('.btn-filter').addEventListener('click', () => {
+                const container = document.querySelector('.filter-container');
+                container.style.display = container.style.display === 'block' ? 'none' : 'block';
+                
+                // 如果是第一次点击，设置默认值
+                if (!container.style.display || container.style.display === 'none') {
+                    container.style.display = 'block';
+                    document.getElementById('filterColumn').value = currentFilter.column;
+                    document.getElementById('filterInput').value = currentFilter.value;
+                }
+            });
+
+            // 应用过滤条件
+            document.getElementById('applyFilterBtn').addEventListener('click', () => {
+                const filterValue = document.getElementById('filterInput').value.trim();
+                if (!filterValue) {
+                    showNotification('请检查是否输入过滤条件！');
+                    return;
+                }
+                
+                const column = document.getElementById('filterColumn').value;
+                currentFilter = { column, value: filterValue.toLowerCase() };
+                
+                // 隐藏过滤框
+                const container = document.querySelector('.filter-container');
+                container.style.display = 'none';
+                
+                // 应用过滤
+                applyFilter();
+                showNotification(`已应用过滤条件: ${column} = ${filterValue}`);
+            });
+
+            // 重置过滤
+            document.getElementById('resetFilterBtn').addEventListener('click', () => {
+                document.getElementById('filterInput').value = '';
+                currentFilter = { column: 'find', value: '' };
+                
+                // 隐藏过滤框
+                const container = document.querySelector('.filter-container');
+                container.style.display = 'none';
+                
+                applyFilter();
+                showNotification('已重置过滤条件');
+            });
+
+            // 应用过滤
+            function applyFilter() {
+                const filterValue = currentFilter.value;
+                const filterColumn = currentFilter.column;
+                
+                // 遍历所有行，根据过滤条件显示/隐藏
+                const rows = document.querySelectorAll('#fileList tbody tr');
+                rows.forEach(row => {
+                    let cellValue = '';
+                    if (filterColumn === 'find') {
+                        cellValue = row.cells[1] ? row.cells[1].textContent.toLowerCase() : '';
+                    } else if (filterColumn === 'replace') {
+                        cellValue = row.cells[2] ? row.cells[2].textContent.toLowerCase() : '';
+                    } else if (filterColumn === 'isRegex') {
+                        cellValue = row.cells[3] ? row.cells[3].textContent.toLowerCase() : '';
+                    }
+                    
+                    if (filterValue && !cellValue.includes(filterValue)) {
+                        row.style.display = 'none';
+                    } else {
+                        row.style.display = 'table-row';
+                    }
+                });
+                
+                // 更新过滤按钮状态
+                updateFilterButton();
+            }
+
+            // 更新过滤按钮状态
+            function updateFilterButton() {
+                const filterBtn = document.querySelector('.btn-filter');
+                const filterValue = currentFilter.value;
+                
+                if (filterValue) {
+                    filterBtn.style.backgroundColor = '#1890ff';
+                    filterBtn.style.color = 'white';
+                } else {
+                    filterBtn.style.backgroundColor = '';
+                    filterBtn.style.color = '';
+                }
+            }
+
+            // 点击排序按钮时显示排序弹窗
+            document.querySelector('.btn-sort').addEventListener('click', () => {
+                const modal = document.getElementById('sortModal');
+                modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+                
+                // 设置当前值
+                document.getElementById('sortColumn').value = currentSort.column;
+                document.querySelector(`input[name="order"][value="${currentSort.direction}"]`).checked = true;
+            });
+
+            // 应用排序
+            document.getElementById('applySortBtn').addEventListener('click', () => {
+                const column = document.getElementById('sortColumn').value;
+                const order = document.querySelector('input[name="order"]:checked').value;
+                
+                currentSort = { column, direction: order };
+                
+                // 执行排序
+                applySort();
+                
+                // 隐藏弹窗
+                document.getElementById('sortModal').style.display = 'none';
+                
+                showNotification(`已按${column}进行${order === 'asc' ? '升序' : '降序'}排序`);
+            });
+
+            // 取消排序
+            document.getElementById('cancelSortBtn').addEventListener('click', () => {
+                document.getElementById('sortModal').style.display = 'none';
+            });
+
+            // 应用排序
+            function applySort() {
+                const sortColumn = currentSort.column;
+                const sortDirection = currentSort.direction;
+                
+                // 获取所有行
+                const rows = Array.from(document.querySelectorAll('#fileList tbody tr'));
+                
+                // 排序
+                rows.sort((a, b) => {
+                    let aValue = '';
+                    let bValue = '';
+                    
+                    if (sortColumn === 'find') {
+                        aValue = a.cells[1] ? a.cells[1].textContent.toLowerCase() : '';
+                        bValue = b.cells[1] ? b.cells[1].textContent.toLowerCase() : '';
+                    } else if (sortColumn === 'replace') {
+                        aValue = a.cells[2] ? a.cells[2].textContent.toLowerCase() : '';
+                        bValue = b.cells[2] ? b.cells[2].textContent.toLowerCase() : '';
+                    } else if (sortColumn === 'isRegex') {
+                        aValue = a.cells[3] ? a.cells[3].textContent.toLowerCase() : '';
+                        bValue = b.cells[3] ? b.cells[3].textContent.toLowerCase() : '';
+                    }
+                    
+                    // 比较
+                    if (aValue < bValue) return sortDirection === 'asc' ? -1 : 1;
+                    if (aValue > bValue) return sortDirection === 'asc' ? 1 : -1;
+                    return 0;
+                });
+                
+                // 重新渲染表格
+                const tbody = document.querySelector('#fileList tbody');
+                tbody.innerHTML = '';
+                rows.forEach(row => tbody.appendChild(row));
+                
+                // 更新排序按钮状态
+                updateSortButton();
+            }
+
+            // 更新排序按钮状态
+            function updateSortButton() {
+                const sortBtn = document.querySelector('.btn-sort');
+                // 可以根据需要添加排序按钮的视觉状态
+            }
+
+            // 确保过滤容器默认隐藏
+            document.querySelector('.filter-container').style.display = 'none';
+            document.getElementById('sortModal').style.display = 'none';
+
+            
+            document.getElementById('executeBtn').addEventListener('click', function() {
+                modifyExcelFiles();
+            });
+
+            const importRulesBtn = document.getElementById('importRulesBtn');
+            const importRulesFromExcelBtn = document.getElementById('importRulesFromExcelBtn');
+            const rulesFileInput = document.getElementById('rulesFile');
+
+            function handleRulesFileSelected(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheetName = workbook.SheetNames[0];
+                        const sheet = workbook.Sheets[firstSheetName];
+                        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                        if (!rows || rows.length === 0) {
+                            alert('文件结构必须与模板要求一致：在数据源中未找到这些列名：查找内容、替换内容、是否为正则表达式、是否为多行正则模式、是否忽略大小写、是否整字匹配');
+                            return;
+                        }
+                        const headers = rows[0].map(h => (h || '').toString().trim());
+                        const requiredColumns = [
+                            '查找内容',
+                            '替换内容',
+                            '是否为正则表达式',
+                            '是否为多行正则模式',
+                            '是否忽略大小写',
+                            '是否整字匹配'
+                        ];
+                        const missing = requiredColumns.filter(col => !headers.includes(col));
+                        if (missing.length > 0) {
+                            alert('文件结构必须与模板要求一致：在数据源中未找到这些列名：' + missing.join('、'));
+                            return;
+                        }
+                        const findIndex = headers.indexOf('查找内容');
+                        const replaceIndex = headers.indexOf('替换内容');
+                        const isRegexIndex = headers.indexOf('是否为正则表达式');
+                        const isMultilineIndex = headers.indexOf('是否为多行正则模式');
+                        const ignoreCaseIndex = headers.indexOf('是否忽略大小写');
+                        const wholeWordIndex = headers.indexOf('是否整字匹配');
+                        const rulesArray = [];
+                        let ruleCount = 0;
+                        for (let i = 1; i < rows.length; i++) {
+                            const row = rows[i] || [];
+                            const findValue = row[findIndex] != null ? String(row[findIndex]) : '';
+                            if (!findValue.trim()) continue;
+                            const replaceValue = row[replaceIndex] != null ? String(row[replaceIndex]) : '';
+                            const isRegexRaw = row[isRegexIndex];
+                            const isMultilineRaw = row[isMultilineIndex];
+                            const ignoreCaseRaw = row[ignoreCaseIndex];
+                            const wholeWordRaw = row[wholeWordIndex];
+                            const normalizeBool = function(v) {
+                                if (v === true) return true;
+                                if (v === false) return false;
+                                const s = v != null ? String(v).trim().toLowerCase() : '';
+                                return s === '是' || s === 'true' || s === 'y' || s === 'yes';
+                            };
+                            const rule = {
+                                find: findValue,
+                                replace: replaceValue,
+                                isRegex: normalizeBool(isRegexRaw),
+                                isMultiline: normalizeBool(isMultilineRaw),
+                                ignoreCase: normalizeBool(ignoreCaseRaw),
+                                wholeWord: normalizeBool(wholeWordRaw)
+                            };
+                            rulesArray.push(rule);
+                            ruleCount++;
+                        }
+                        rulesData = { rules: rulesArray, count: ruleCount };
+
+                        // 渲染规则到表格
+                        if (rulesArray.length > 0) {
+                            document.getElementById('clearListBtn').style.display = 'inline-block';
+                            document.getElementById('nextStepBtn').disabled = false;
+                            renderFileList();
+                        }
+
+                        showNotification('规则模板导入成功，共 ' + ruleCount + ' 条规则');
+                        const resultArea = document.getElementById('resultArea');
+                        if (resultArea) {
+                            resultArea.innerHTML = '<p style="color: #52c41a; margin-top: 10px;">规则模板导入成功，共 ' + ruleCount + ' 条规则。</p>';
+                        }
+                    } catch (err) {
+                        console.error('解析规则模板出错:', err);
+                        alert('无法解析规则模板，请确认文件是否为有效的Excel模板。');
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            }
+
+            if (rulesFileInput) {
+                rulesFileInput.addEventListener('change', function() {
+                    const file = rulesFileInput.files && rulesFileInput.files[0];
+                    if (file) {
+                        handleRulesFileSelected(file);
+                    }
+                });
+            }
+
+            if (importRulesBtn && rulesFileInput) {
+                importRulesBtn.addEventListener('click', function() {
+                    rulesFileInput.click();
+                });
+            }
+
+            if (importRulesFromExcelBtn && rulesFileInput) {
+                importRulesFromExcelBtn.addEventListener('click', function() {
+                    rulesFileInput.click();
+                });
+            }
+
+
+
+
+            const selectExcelFilesBtn = document.getElementById('selectExcelFilesBtn');
+            const excelFilesToProcess = document.getElementById('excelFilesToProcess');
+            const selectedFilesCount = document.getElementById('selectedFilesCount');
+            
+            if (selectExcelFilesBtn && excelFilesToProcess) {
+                selectExcelFilesBtn.addEventListener('click', function() {
+                    excelFilesToProcess.click();
+                });
+                
+                excelFilesToProcess.addEventListener('change', function() {
+                    const count = excelFilesToProcess.files ? excelFilesToProcess.files.length : 0;
+                    if (count > 0) {
+                        selectedFilesCount.textContent = `已选择 ${count} 个文件`;
+                        selectedFilesCount.style.color = '#52c41a';
+                    } else {
+                        selectedFilesCount.textContent = '未选择文件';
+                        selectedFilesCount.style.color = '#666';
+                    }
+                });
+            }
+        
+        });
+    </script>
+</body>
+</html>

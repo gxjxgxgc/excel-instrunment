@@ -1,0 +1,68 @@
+================================================================================
+开始打包 Excel Instrument
+================================================================================
+参数列表:
+  [0] pyinstaller
+  [1] --name=Excel_Instrument
+  [2] --onefile
+  [3] --noconsole
+  [4] --clean
+  [5] --noconfirm
+  [6] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\index.html;.
+  [7] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\tutorial.html;.
+  [8] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\function_pages;function_pages
+  [9] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\functions;functions
+  [10] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\src;src
+  [11] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\.env;.
+  [12] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\config.py;.
+  [13] --add-data=c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\instance;instance
+  [14] --hidden-import=flask
+  [15] --hidden-import=flask_cors
+  [16] --hidden-import=pandas
+  [17] --hidden-import=openpyxl
+  [18] --hidden-import=openpyxl.drawing.image
+  [19] --hidden-import=openpyxl.utils
+  [20] --hidden-import=docx
+  [21] --hidden-import=PIL
+  [22] --hidden-import=PIL.Image
+  [23] --hidden-import=PIL.ImageDraw
+  [24] --hidden-import=PIL.ImageFont
+  [25] --hidden-import=werkzeug.serving
+  [26] --hidden-import=bcrypt
+  [27] --hidden-import=flask_jwt_extended
+  [28] --hidden-import=flask_sqlalchemy
+  [29] --hidden-import=redis
+  [30] --hidden-import=celery
+  [31] --hidden-import=flask_caching
+  [32] --hidden-import=prometheus_client
+  [33] --hidden-import=prometheus_flask_exporter
+  [34] --hidden-import=sentry_sdk
+  [35] --hidden-import=auth.models
+  [36] --hidden-import=auth.routes
+  [37] --hidden-import=auth.utils
+  [38] --hidden-import=services
+  [39] --hidden-import=services.watermark_service
+  [40] --hidden-import=monitoring
+  [41] --hidden-import=config
+  [42] --exclude-module=tkinter
+  [43] --exclude-module=matplotlib
+  [44] --exclude-module=unittest
+  [45] --exclude-module=test
+  [46] --exclude-module=tests
+  [47] --exclude-module=pydoc
+  [48] c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\server_launcher.py
+================================================================================
+
+
+================================================================================
+打包成功！
+================================================================================
+可执行文件位置: c:\Users\Administrator\Desktop\Excel Instrument 2.7.10.3 (2) (2)\Excel Instrument\dist\Excel_Instrument.exe
+
+使用说明:
+1. 双击 Excel_Instrument.exe 启动程序
+2. 程序会自动启动服务器并在浏览器中打开主页
+3. 首次启动可能需要几秒钟时间
+4. 默认访问地址: http://localhost:8765
+
+注意: 请确保 8765 端口未被占用

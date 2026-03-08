@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>功能教程 - Excel工具箱</title>
+    <link rel="stylesheet" href="src/css/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 搜索框导航栏 -->
+        <header class="search-navbar">
+            <div class="logo-container">
+                <div class="logo">Excel工具箱</div>
+                <div class="subtitle">Instrument</div>
+            </div>
+            <span class="version">Excel工具箱v0.13.0</span>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索功能...">
+                <button id="searchBtn">搜索</button>
+            </div>
+            <div class="user-actions">
+                <button class="auth-btn" id="authBtn">登录/注册</button>
+                <button class="icon-btn" id="messageBtn">💬</button>
+                <button class="icon-btn" id="settingsBtn">⚙️</button>
+            </div>
+            <div class="window-controls">
+                <button class="window-btn" id="minimizeBtn">-</button>
+                <button class="window-btn" id="maximizeBtn">□</button>
+                <button class="window-btn" id="closeBtn">×</button>
+            </div>
+        </header>
+        
+        <div class="container">
+            <!-- 功能区 -->
+            <main class="content-area">
+                <div class="function-detail">
+                    <div class="file-bar">
+                        <div class="back-section">
+                            <button id="backToMain" class="back-btn">返回主页面</button>
+                            <h2 id="tutorialTitle">功能名称教程</h2>
+                        </div>
+                    </div>
+                    <div class="tutorial-content">
+                        <div class="tutorial-section">
+                            <h3>功能介绍</h3>
+                            <p id="tutorialDescription">这里将显示功能的详细描述和使用方法。</p>
+                        </div>
+                        
+                        <div class="tutorial-section">
+                            <h3>使用步骤</h3>
+                            <ol id="tutorialSteps">
+                                <li>步骤1：打开Excel工具箱主页面</li>
+                                <li>步骤2：选择您需要的功能</li>
+                                <li>步骤3：按照功能页面的指引操作</li>
+                                <li>步骤4：完成操作并查看结果</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="tutorial-section">
+                            <h3>注意事项</h3>
+                            <ul id="tutorialTips">
+                                <li>操作前建议备份原始文件</li>
+                                <li>确保文件格式符合要求</li>
+                                <li>注意文件大小限制</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="tutorial-section">
+                            <h3>常见问题</h3>
+                            <div id="tutorialFAQ">
+                                <p><strong>问：如何选择正确的功能？</strong></p>
+                                <p>答：根据您的需求选择相应的功能分类，然后选择具体功能。</p>
+                                
+                                <p><strong>问：操作失败怎么办？</strong></p>
+                                <p>答：请检查文件格式和内容是否符合要求，然后重试。</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button id="tryFunctionBtn" class="action-btn primary">尝试功能</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="src/js/main.js"></script>
+    <script>
+        // 教程页面的特定功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 从URL参数获取功能名称
+            const urlParams = new URLSearchParams(window.location.search);
+            const functionName = urlParams.get('function');
+            const category = urlParams.get('category');
+            
+            if (functionName) {
+                document.getElementById('tutorialTitle').textContent = functionName + " 教程";
+                
+                // 根据功能名称显示不同的教程内容
+                let description = "这里将显示功能的详细描述和使用方法。";
+                let steps = [
+                    "步骤1：打开Excel工具箱主页面",
+                    "步骤2：选择您需要的功能",
+                    "步骤3：按照功能页面的指引操作",
+                    "步骤4：完成操作并查看结果"
+                ];
+                let tips = [
+                    "操作前建议备份原始文件",
+                    "确保文件格式符合要求",
+                    "注意文件大小限制"
+                ];
+                
+                // 根据不同功能提供特定的教程内容
+                switch(functionName) {
+                    case '按规则修改Excel内容':
+                        description = "此功能用于批量在Excel文档中查找并替换/删除相关内容，可以按指定内容进行精确查找，也可以使用正则表达式进行模糊查找。";
+                        steps = [
+                            "步骤1：点击'按规则修改Excel内容'功能",
+                            "步骤2：上传需要修改的Excel文件",
+                            "步骤3：配置查找和替换规则",
+                            "步骤4：预览修改结果",
+                            "步骤5：执行修改操作"
+                        ];
+                        tips = [
+                            "使用正则表达式可以进行更复杂的查找替换",
+                            "修改前请务必备份原始文件",
+                            "支持批量处理多个文件"
+                        ];
+                        break;
+                    case 'Excel转换为其它格式':
+                        description = "将Excel文档转换为多种不同格式文件，如PDF、CSV、HTML等。";
+                        steps = [
+                            "步骤1：点击'Excel转换为其它格式'功能",
+                            "步骤2：上传需要转换的Excel文件",
+                            "步骤3：选择目标格式",
+                            "步骤4：配置转换选项",
+                            "步骤5：开始转换"
+                        ];
+                        tips = [
+                            "转换为PDF时可以保留原始格式",
+                            "CSV格式适合数据交换",
+                            "转换过程不会修改原始文件"
+                        ];
+                        break;
+                    // 可以根据需要添加更多功能的特定教程
+                }
+                
+                document.getElementById('tutorialDescription').textContent = description;
+                
+                const stepsList = document.getElementById('tutorialSteps');
+                stepsList.innerHTML = '';
+                steps.forEach(step => {
+                    const li = document.createElement('li');
+                    li.textContent = step;
+                    stepsList.appendChild(li);
+                });
+                
+                const tipsList = document.getElementById('tutorialTips');
+                tipsList.innerHTML = '';
+                tips.forEach(tip => {
+                    const li = document.createElement('li');
+                    li.textContent = tip;
+                    tipsList.appendChild(li);
+                });
+            }
+            
+            // 返回主页面按钮事件
+            const backToMainBtn = document.getElementById('backToMain');
+            if (backToMainBtn) {
+                backToMainBtn.addEventListener('click', function() {
+                    window.location.href = 'index.html';
+                });
+            }
+            
+            // 尝试功能按钮事件
+            const tryFunctionBtn = document.getElementById('tryFunctionBtn');
+            if (tryFunctionBtn) {
+                tryFunctionBtn.addEventListener('click', function() {
+                    // 根据功能名称跳转到对应的功能页面
+                    let pagePath = '';
+                    switch(functionName) {
+                        case '按规则修改Excel内容':
+                            pagePath = 'function_pages/content/modify_by_rules.html';
+                            break;
+                        case '导入Excel规则修改Excel内容':
+                            pagePath = 'function_pages/content/import_excel_rules.html';
+                            break;
+                        case '根据模板生成Excel文档':
+                            pagePath = 'function_pages/content/generate_from_template.html';
+                            break;
+                        case 'Excel转换为其它格式':
+                            pagePath = 'function_pages/conversion/excel_to_other_formats.html';
+                            break;
+                        case 'Excel设置页眉页脚':
+                            pagePath = 'function_pages/headerfooter/set_header_footer.html';
+                            break;
+                        case 'Excel删除页眉页脚':
+                            pagePath = 'function_pages/headerfooter/remove_header_footer.html';
+                            break;
+                        case 'Excel添加水印':
+                            pagePath = 'function_pages/watermark/add_watermark.html';
+                            break;
+                        case 'Excel中的图片添加水印':
+                            pagePath = 'function_pages/watermark/add_watermark_to_images.html';
+                            break;
+                        case '删除或修改Excel背景图片':
+                            pagePath = 'function_pages/watermark/remove_modify_background.html';
+                            break;
+                        case 'Excel拆分成多个文件':
+                            pagePath = 'function_pages/merge/split_excel.html';
+                            break;
+                        case 'Excel合并成单个文件':
+                            pagePath = 'function_pages/merge/merge_excel.html';
+                            break;
+                        case 'CSV拆分成多个文件':
+                            pagePath = 'function_pages/merge/split_csv.html';
+                            break;
+                        case 'CSV合并成单个文件':
+                            pagePath = 'function_pages/merge/merge_csv.html';
+                            break;
+                        case '删除或替换Excel的Sheet':
+                            pagePath = 'function_pages/worksheet/delete_replace_sheet.html';
+                            break;
+                        case '在Excel的指定位置插入Sheet':
+                            pagePath = 'function_pages/worksheet/insert_sheet.html';
+                            break;
+                        case '提取Excel文档中的图片':
+                            pagePath = 'function_pages/extract/extract_images.html';
+                            break;
+                        case '提取Excel中的指定内容':
+                            pagePath = 'function_pages/extract/extract_content.html';
+                            break;
+                        case '清空Excel文档元数据':
+                            pagePath = 'function_pages/property/clear_metadata.html';
+                            break;
+                        case '修改Excel文档元数据':
+                            pagePath = 'function_pages/property/modify_metadata.html';
+                            break;
+                    case '添加或删除Excel保护':
+                        pagePath = 'function_pages/property/add_remove_protection.html';
+                        break;
+                    case '替换Excel中的图片':
+                        pagePath = 'function_pages/content/replace_images.html';
+                        break;
+                    case '删除Excel中的图片':
+                        pagePath = 'function_pages/content/remove_images.html';
+                        break;
+                    case '删除Excel空白内容':
+                        pagePath = 'function_pages/content/remove_blank_content.html';
+                        break;
+                    case '删除Excel公式':
+                        pagePath = 'function_pages/content/remove_formulas.html';
+                        break;
+                    case '删除Excel重复行':
+                        pagePath = 'function_pages/content/remove_duplicate_rows.html';
+                        break;
+                    case 'Excel中图片地址转为图片':
+                        pagePath = 'function_pages/content/image_url_to_image.html';
+                        break;
+                    case '删除Excel中的宏':
+                        pagePath = 'function_pages/content/remove_macros.html';
+                        break;
+                    case 'Excel优化与压缩':
+                        pagePath = 'function_pages/property/optimize_compress.html';
+                        break;
+                    default:
+                            pagePath = `function_pages/${category}/${functionName.replace(/[\s\u4e00-\u9fa5]/g, '_').toLowerCase()}.html`;
+                    }
+                    
+                    window.location.href = pagePath;
+                });
+            }
+        });
+    </script>
+</body>
+</html>

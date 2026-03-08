@@ -1,0 +1,927 @@
+from flask import Flask, request, send_file, jsonify
+import pandas as pd
+import openpyxl
+from openpyxl.drawing.image import Image as OpenpyxlImage
+from openpyxl.utils import get_column_letter
+from docx import Document
+from PIL import Image as PILImage, ImageDraw, ImageFont
+from io import BytesIO
+import os
+import tempfile
+import zipfile
+import shutil
+import logging
+import requests
+import re
+
+# 配置日志
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+app = Flask(__name__)
+
+# 简单的CORS处理
+@app.after_request
+def after_request(response):
+    response.headers.add('Access-Control-Allow-Origin', '*')
+    response.headers.add('Access-Control-Allow-Headers', 'Content-Type,Authorization')
+    response.headers.add('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS')
+    return response
+
+# 配置文件上传大小限制 (100MB)
+app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024
+
+def add_watermark_to_image(image_data, watermark_text, position="center", opacity=0.5):
+    """给图片添加水印"""
+    try:
+        # 从字节数据打开图片
+        img = PILImage.open(BytesIO(image_data))
+
+        # 确保图片是RGBA模式，以支持透明度
+        if img.mode != 'RGBA':
+            img = img.convert('RGBA')
+
+        # 创建一个与原图同样大小的透明图层
+        watermark_layer = PILImage.new('RGBA', img.size, (0, 0, 0, 0))
+        draw = ImageDraw.Draw(watermark_layer)
+
+        # 设置水印文字大小，基于图片尺寸
+        font_size = max(20, int(min(img.size) * 0.05))
+
+        try:
+            # 尝试加载系统字体
+            font = ImageFont.truetype("arial.ttf", font_size)
+        except:
+            try:
+                # 尝试中文字体
+                font = ImageFont.truetype("simhei.ttf", font_size)
+            except:
+                # 使用默认字体
+                font = ImageFont.load_default()
+
+        # 计算文本大小
+        text_bbox = draw.textbbox((0, 0), watermark_text, font=font)
+        text_width = text_bbox[2] - text_bbox[0]
+        text_height = text_bbox[3] - text_bbox[1]
+
+        # 设置水印颜色 (半透明黑色)
+        watermark_color = (0, 0, 0, int(255 * opacity))
+
+        if position == "center":
+            # 居中水印
+            x = (img.width - text_width) // 2
+            y = (img.height - text_height) // 2
+            draw.text((x, y), watermark_text, font=font, fill=watermark_color)
+
+        elif position == "corner":
+            # 角落水印
+            margin = 20
+            x = img.width - text_width - margin
+            y = margin
+            draw.text((x, y), watermark_text, font=font, fill=watermark_color)
+
+        elif position == "diagonal":
+            # 创建对角线重复水印
+            angle = -30  # 旋转角度
+            spacing = max(text_width, text_height) * 2  # 水印间距
+
+            # 创建单个水印图像
+            temp_img = PILImage.new('RGBA', (text_width + 20, text_height + 20), (0, 0, 0, 0))
+            temp_draw = ImageDraw.Draw(temp_img)
+            temp_draw.text((10, 10), watermark_text, font=font, fill=watermark_color)
+
+            # 旋转水印
+            rotated_watermark = temp_img.rotate(angle, expand=True)
+            rw_width, rw_height = rotated_watermark.size
+
+            # 在对角线上重复绘制水印
+            for y in range(-img.height, img.height + rw_height, spacing):
+                for x in range(-img.width, img.width + rw_width, spacing):
+                    watermark_layer.paste(rotated_watermark, (x, y), rotated_watermark)
+
+        # 合并水印层和原图
+        watermarked = PILImage.alpha_composite(img, watermark_layer)
+
+        # 转换回RGB模式
+        if watermarked.mode == 'RGBA':
+            watermarked = watermarked.convert('RGB')
+
+        # 保存为字节数据
+        img_byte_arr = BytesIO()
+        watermarked.save(img_byte_arr, format='PNG')
+        return img_byte_arr.getvalue()
+
+    except Exception as e:
+        logger.error(f"添加水印时出错: {str(e)}")
+        raise Exception(f"添加水印失败: {str(e)}")
+
+def text_to_watermark_image(text, font_size=36, color="#888888", opacity=0.5, rotation=45):
+    """
+    将文字转换为透明背景的PNG图片（用于Excel水印）
+    Args:
+        text: 水印文字
+        font_size: 字体大小
+        color: 文字颜色（十六进制，如#888888）
+        opacity: 透明度（0.0-1.0）
+        rotation: 旋转角度（度）
+    Returns:
+        bytes: PNG图片数据
+    """
+    try:
+        # 加载字体
+        try:
+            # 尝试使用系统字体
+            font = ImageFont.truetype("arial.ttf", font_size)
+        except:
+            try:
+                # 尝试中文字体
+                font = ImageFont.truetype("simhei.ttf", font_size)
+            except:
+                # 使用默认字体
+                font = ImageFont.load_default()
+
+        # 创建临时画布测量文字大小
+        temp_img = PILImage.new('RGBA', (1, 1), (255, 255, 255, 0))
+        temp_draw = ImageDraw.Draw(temp_img)
+        bbox = temp_draw.textbbox((0, 0), text, font=font)
+        text_width = bbox[2] - bbox[0]
+        text_height = bbox[3] - bbox[1]
+
+        # 创建最终图片（留出边距）
+        padding = 20
+        img_width = text_width + padding * 2
+        img_height = text_height + padding * 2
+        image = PILImage.new('RGBA', (img_width, img_height), (255, 255, 255, 0))
+        draw = ImageDraw.Draw(image)
+
+        # 将十六进制颜色转换为RGBA
+        r = int(color[1:3], 16)
+        g = int(color[3:5], 16)
+        b = int(color[5:7], 16)
+        a = int(255 * opacity)
+        text_color = (r, g, b, a)
+
+        # 绘制文字（居中）
+        draw.text((padding, padding), text, font=font, fill=text_color)
+
+        # 如果需要旋转
+        if rotation != 0:
+            image = image.rotate(rotation, expand=True)
+
+        # 保存为字节数据
+        img_byte_arr = BytesIO()
+        image.save(img_byte_arr, format='PNG', optimize=True)
+        return img_byte_arr.getvalue()
+
+    except Exception as e:
+        logger.error(f"文字转图片失败: {str(e)}")
+        raise Exception(f"生成水印图片失败: {str(e)}")
+
+def insert_watermark_to_excel(workbook, watermark_img_data, position='diagonal', opacity=0.5, scale=1.0):
+    """
+    将水印图片插入到Excel所有工作表中
+    Args:
+        workbook: openpyxl Workbook对象
+        watermark_img_data: 水印图片字节数据
+        position: 水印位置 ('center', 'repeat', 'diagonal')
+        opacity: 水印透明度 (0.0-1.0)
+        scale: 缩放比例
+    """
+    try:
+        # 处理图片透明度
+        pil_img = PILImage.open(BytesIO(watermark_img_data))
+        if opacity < 1.0 and pil_img.mode == 'RGBA':
+            # 调整透明度
+            alpha = pil_img.split()[3]
+            alpha = alpha.point(lambda p: int(p * opacity))
+            pil_img.putalpha(alpha)
+
+        # 调整缩放
+        if scale != 1.0:
+            new_width = int(pil_img.width * scale)
+            new_height = int(pil_img.height * scale)
+            pil_img = pil_img.resize((new_width, new_height), PILImage.Resampling.LANCZOS)
+
+        # 转换为openpyxl Image对象
+        img_byte_arr = BytesIO()
+        pil_img.save(img_byte_arr, format='PNG')
+        img_byte_arr.seek(0)
+        img = OpenpyxlImage(img_byte_arr)
+
+        # 计算水印图片的单元格大小
+        img_width_pixels = pil_img.width
+        img_height_pixels = pil_img.height
+
+        # Excel中每列宽度和每行高度（近似值）
+        col_width_units = 8  # 每列约8像素宽
+        row_height_units = 15  # 每行约15像素高
+
+        img_cols = max(1, int(img_width_pixels / col_width_units))
+        img_rows = max(1, int(img_height_pixels / row_height_units))
+
+        # 插入到所有工作表
+        for sheet_name in workbook.sheetnames:
+            ws = workbook[sheet_name]
+
+            # 获取工作表的有效范围
+            max_row = ws.max_row if ws.max_row > 1 else 100
+            max_col = ws.max_column if ws.max_column > 1 else 10
+
+            if position == 'center':
+                # 居中单张水印
+                center_row = max(1, max_row // 2 - img_rows // 2)
+                center_col = max(1, max_col // 2 - img_cols // 2)
+                img.anchor = get_column_letter(center_col) + str(center_row)
+                ws.add_image(img)
+
+            elif position == 'repeat':
+                # 重复平铺水印
+                row_step = max(img_rows + 1, 5)
+                col_step = max(img_cols + 1, 4)
+
+                for row in range(1, max_row + 1, row_step):
+                    for col in range(1, max_col + 1, col_step):
+                        cell_ref = f"{get_column_letter(col)}{row}"
+                        img_copy = OpenpyxlImage(BytesIO(pil_img.tobytes() if pil_img.mode == 'RGBA' else pil_img.tobytes()))
+                        img_copy.anchor = cell_ref
+                        ws.add_image(img_copy)
+
+            elif position == 'diagonal':
+                # 对角线重复水印
+                step = max(img_cols, img_rows) + 2
+                for offset in range(0, max(max_row, max_col), step):
+                    row = offset + 1
+                    col = offset + 1
+                    if row <= max_row and col <= max_col:
+                        cell_ref = f"{get_column_letter(col)}{row}"
+                        img_copy = OpenpyxlImage(BytesIO(pil_img.tobytes() if pil_img.mode == 'RGBA' else pil_img.tobytes()))
+                        img_copy.anchor = cell_ref
+                        ws.add_image(img_copy)
+
+        return workbook
+
+    except Exception as e:
+        logger.error(f"插入水印失败: {str(e)}")
+        raise Exception(f"插入水印到Excel失败: {str(e)}")
+
+def extract_drawings_from_excel(file_path):
+    """从Excel文件中提取所有图片"""
+    try:
+        logger.info(f"开始提取图片，文件路径: {file_path}")
+
+        # 检查文件扩展名
+        file_ext = os.path.splitext(file_path)[1].lower()
+
+        if file_ext == '.xls':
+            logger.warning("不支持 .xls 格式的图片提取，请转换为 .xlsx 格式")
+            # 对于 .xls 文件，尝试用 openpyxl 转换
+            try:
+                import openpyxl
+                # 创建临时 .xlsx 文件
+                temp_xlsx = tempfile.mktemp(suffix='.xlsx')
+                # 使用 pandas 进行转换
+                import pandas as pd
+                pd.read_excel(file_path, engine='xlrd').to_excel(temp_xlsx, index=False)
+                logger.info(f"已将 .xls 转换为临时 .xlsx: {temp_xlsx}")
+                file_path = temp_xlsx
+            except ImportError:
+                logger.error("未安装 xlrd，无法处理 .xls 文件")
+                return {}, None
+            except Exception as e:
+                logger.error(f"转换 .xls 文件失败: {str(e)}")
+                return {}, None
+
+        # 创建临时目录
+        temp_dir = tempfile.mkdtemp()
+        logger.info(f"创建临时目录: {temp_dir}")
+
+        # 解压xlsx文件
+        with zipfile.ZipFile(file_path, 'r') as zip_ref:
+            zip_ref.extractall(temp_dir)
+
+        # 图片通常在xl/media目录下
+        media_dir = os.path.join(temp_dir, 'xl', 'media')
+        images = {}
+
+        if os.path.exists(media_dir):
+            img_files = os.listdir(media_dir)
+            logger.info(f"找到 xl/media 目录，包含 {len(img_files)} 个文件")
+
+            for img_file in img_files:
+                if img_file.lower().endswith(('.png', '.jpg', '.jpeg', '.gif', '.bmp', '.emf', '.wmf')):
+                    try:
+                        img_path = os.path.join(media_dir, img_file)
+                        with open(img_path, 'rb') as f:
+                            images[img_file] = f.read()
+                        logger.info(f"成功提取图片: {img_file}, 大小: {len(images[img_file])} bytes")
+                    except Exception as e:
+                        logger.error(f"读取图片 {img_file} 失败: {str(e)}")
+        else:
+            logger.warning(f"xl/media 目录不存在，可能文件中没有图片: {media_dir}")
+
+        logger.info(f"总共提取到 {len(images)} 张图片")
+        return images, temp_dir
+
+    except Exception as e:
+        logger.error(f"提取Excel图片时出错: {str(e)}", exc_info=True)
+        raise Exception(f"提取Excel图片失败: {str(e)}")
+
+def replace_images_in_excel(temp_dir, modified_images):
+    """将修改后的图片替换回Excel文件"""
+    try:
+        logger.info("开始替换图片并重新打包文件")
+
+        media_dir = os.path.join(temp_dir, 'xl', 'media')
+        if not os.path.exists(media_dir):
+            raise Exception(f"媒体目录不存在: {media_dir}")
+
+        replaced_count = 0
+        for img_name, img_data in modified_images.items():
+            img_path = os.path.join(media_dir, img_name)
+            try:
+                with open(img_path, 'wb') as f:
+                    f.write(img_data)
+                logger.info(f"成功替换图片: {img_name}, 大小: {len(img_data)} bytes")
+                replaced_count += 1
+            except Exception as e:
+                logger.error(f"替换图片 {img_name} 失败: {str(e)}")
+
+        logger.info(f"成功替换 {replaced_count} 张图片")
+
+        # 重新打包为xlsx文件
+        output_path = tempfile.mktemp(suffix='.xlsx')
+        logger.info(f"开始重新打包文件到: {output_path}")
+
+        with zipfile.ZipFile(output_path, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as zipf:
+            for root, dirs, files in os.walk(temp_dir):
+                for file in files:
+                    file_path = os.path.join(root, file)
+                    # 计算相对路径
+                    arcname = os.path.relpath(file_path, temp_dir)
+                    # 确保使用正斜杠
+                    arcname = arcname.replace('\\', '/')
+                    zipf.write(file_path, arcname)
+
+        logger.info(f"文件重新打包完成: {output_path}")
+        return output_path
+
+    except Exception as e:
+        logger.error(f"替换Excel图片时出错: {str(e)}", exc_info=True)
+        raise Exception(f"替换Excel图片失败: {str(e)}")
+
+def is_url(text):
+    """简单判断是否为 URL"""
+    if not isinstance(text, str):
+        return False
+    url_pattern = re.compile(
+        r'^https?://'
+        r'(?:(?:[A-Z0-9](?:[A-Z0-9]{0,61}[A-Z0-9])?\.)+[A-Z]{2,6}\.?|'
+        r'localhost|'
+        r'\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})'
+        r'(?::\d+)?'
+        r'(?:/?|[/?]\S+)$', re.IGNORECASE)
+    return url_pattern.match(text) is not None
+
+@app.route('/url-to-image', methods=['POST', 'OPTIONS'])
+def convert_url_to_image_in_excel():
+    """将 Excel 中的图片 URL 转换为内嵌图片"""
+    logger.info("收到 Excel 图片 URL 转换请求")
+
+    if request.method == 'OPTIONS':
+        return jsonify({"status": "ok"}), 200
+
+    input_path = None
+    output_path = None
+
+    try:
+        # 验证请求
+        if 'file' not in request.files:
+            logger.warning("请求中没有文件部分")
+            return jsonify({"error": "未提供文件"}), 400
+
+        file = request.files['file']
+        if file.filename == '':
+            logger.warning("没有选择文件")
+            return jsonify({"error": "未选择文件"}), 400
+
+        # 记录请求信息
+        logger.info(f"处理文件: {file.filename}")
+
+        # 检查文件类型
+        if not file.filename.lower().endswith('.xlsx'):
+            logger.warning(f"不支持的文件类型: {file.filename}")
+            return jsonify({"error": "仅支持 .xlsx 格式（openpyxl 不支持 .xls）"}), 400
+
+        # 获取参数
+        column_index = request.form.get('column', '1')  # 默认第1列（A）
+        try:
+            column_index = int(column_index)
+            if column_index < 1:
+                raise ValueError
+        except:
+            return jsonify({"error": "列索引必须为正整数"}), 400
+
+        width = request.form.get('width', '100')
+        height = request.form.get('height', '100')
+        try:
+            width = int(width)
+            height = int(height)
+            if width <= 0 or height <= 0:
+                raise ValueError
+        except:
+            return jsonify({"error": "图片宽高必须为正整数"}), 400
+
+        # 保存上传文件
+        with tempfile.NamedTemporaryFile(delete=False, suffix='.xlsx') as tmp:
+            file.save(tmp.name)
+            input_path = tmp.name
+
+        # 加载工作簿
+        wb = openpyxl.load_workbook(input_path)
+        success_count = 0
+        error_count = 0
+
+        for sheet_name in wb.sheetnames:
+            ws = wb[sheet_name]
+            logger.info(f"处理工作表: {sheet_name}")
+
+            # 遍历指定列的所有行
+            col_letter = get_column_letter(column_index)
+            for row in range(1, ws.max_row + 1):
+                cell = ws.cell(row=row, column=column_index)
+                url = cell.value
+
+                if is_url(url):
+                    try:
+                        logger.info(f"下载图片: {url}")
+                        response = requests.get(url, timeout=10)
+                        response.raise_for_status()
+
+                        # 使用 PIL 打开并调整尺寸
+                        img_data = BytesIO(response.content)
+                        pil_img = PILImage.open(img_data)
+                        pil_img = pil_img.convert("RGB")  # 确保兼容性
+                        pil_img = pil_img.resize((width, height))
+
+                        # 转回 BytesIO 供 openpyxl 使用
+                        output_buffer = BytesIO()
+                        pil_img.save(output_buffer, format='JPEG')
+                        output_buffer.seek(0)
+
+                        # 创建 openpyxl 图片对象
+                        img = OpenpyxlImage(output_buffer)
+                        img.width = width
+                        img.height = height
+
+                        # 清空原单元格
+                        cell.value = None
+
+                        # 将图片锚定到该单元格
+                        img.anchor = f"{col_letter}{row}"
+                        ws.add_image(img)
+
+                        success_count += 1
+                        logger.info(f"成功插入图片到 {sheet_name}!{col_letter}{row}")
+
+                    except Exception as e:
+                        error_count += 1
+                        logger.error(f"处理 URL 失败 ({url}): {str(e)}")
+                        # 可选：保留原 URL 或留空
+
+        # 保存结果
+        output_fd, output_path = tempfile.mkstemp(suffix='.xlsx')
+        os.close(output_fd)
+        wb.save(output_path)
+        logger.info(f"处理完成: 成功 {success_count} 个, 失败 {error_count} 个")
+
+        # 清理临时文件
+        if input_path and os.path.exists(input_path):
+            os.unlink(input_path)
+
+        # 返回文件
+        response = send_file(
+            output_path,
+            as_attachment=True,
+            download_name=f"images_embedded_{file.filename}",
+            mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        )
+        return response
+
+    except Exception as e:
+        logger.exception("URL 转图片失败")
+        return jsonify({
+            "error": f"转换失败: {str(e)}",
+            "details": "服务器内部错误，请检查日志"
+        }), 500
+
+    finally:
+        # 确保临时文件被清理
+        if input_path and os.path.exists(input_path):
+            try:
+                os.unlink(input_path)
+                logger.info("清理输入文件成功")
+            except Exception as e:
+                logger.error(f"清理输入文件失败: {e}")
+
+        if output_path and os.path.exists(output_path):
+            try:
+                os.unlink(output_path)
+                logger.info("清理输出文件成功")
+            except Exception as e:
+                logger.error(f"清理输出文件失败: {e}")
+
+@app.route('/add-watermark', methods=['POST'])
+def add_watermark_to_excel():
+    """为Excel文件中的图片添加水印"""
+    input_path = None
+    output_path = None
+    temp_dir = None
+
+    try:
+        logger.info("=== 开始处理 Excel 水印请求 ===")
+
+        if 'file' not in request.files:
+            logger.warning("请求中没有文件部分")
+            return jsonify({"error": "未提供文件"}), 400
+
+        file = request.files['file']
+        if file.filename == '':
+            logger.warning("文件名为空")
+            return jsonify({"error": "未选择文件"}), 400
+
+        # 获取水印参数
+        watermark_text = request.form.get('text', 'CONFIDENTIAL')
+        position = request.form.get('position', 'diagonal')
+        try:
+            opacity = float(request.form.get('opacity', 0.3))
+        except ValueError:
+            opacity = 0.3
+
+        logger.info(f"水印参数 - 文字: {watermark_text}, 位置: {position}, 透明度: {opacity}")
+        logger.info(f"处理文件: {file.filename}, 大小: {file.content_length} bytes")
+
+        # 检查文件类型
+        file_ext = file.filename.lower()
+        if not file_ext.endswith(('.xlsx', '.xls', '.xlsm')):
+            logger.warning(f"不支持的文件类型: {file.filename}")
+            return jsonify({"error": "只支持Excel文件格式 (.xlsx, .xls, .xlsm)"}), 400
+
+        # 保存上传的文件
+        input_path = tempfile.mktemp(suffix='.xlsx')
+        file.save(input_path)
+        logger.info(f"文件已保存到临时路径: {input_path}")
+
+        # 提取所有图片
+        images, temp_dir = extract_drawings_from_excel(input_path)
+
+        if not images:
+            logger.warning("Excel文件中没有找到图片")
+            # 清理临时文件
+            if temp_dir and os.path.exists(temp_dir):
+                shutil.rmtree(temp_dir)
+            if input_path and os.path.exists(input_path):
+                os.unlink(input_path)
+            return jsonify({
+                "error": "Excel文件中没有找到图片",
+                "details": "请确保您的Excel文件中包含嵌入的图片，并且文件格式为 .xlsx"
+            }), 400
+
+        # 为每张图片添加水印
+        modified_images = {}
+        success_count = 0
+        error_count = 0
+
+        logger.info(f"开始为 {len(images)} 张图片添加水印")
+
+        for img_name, img_data in images.items():
+            try:
+                watermarked_img = add_watermark_to_image(
+                    img_data,
+                    watermark_text,
+                    position,
+                    opacity
+                )
+                modified_images[img_name] = watermarked_img
+                success_count += 1
+                logger.info(f"✓ 成功处理图片: {img_name}")
+            except Exception as e:
+                logger.error(f"✗ 处理图片 {img_name} 时出错: {str(e)}")
+                # 出错时保留原图
+                modified_images[img_name] = img_data
+                error_count += 1
+
+        # 替换图片并生成新文件
+        output_path = replace_images_in_excel(temp_dir, modified_images)
+
+        # 清理临时文件
+        if temp_dir and os.path.exists(temp_dir):
+            shutil.rmtree(temp_dir)
+            logger.info("已清理临时目录")
+        if input_path and os.path.exists(input_path):
+            os.unlink(input_path)
+            logger.info("已清理输入文件")
+
+        logger.info(f"=== 处理完成: 成功 {success_count} 个, 失败 {error_count} 个 ===")
+
+        # 返回处理后的文件
+        return send_file(
+            output_path,
+            as_attachment=True,
+            download_name=f"watermarked_{file.filename}",
+            mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        )
+
+    except Exception as e:
+        logger.error(f"处理Excel文件时出错: {str(e)}", exc_info=True)
+        # 清理临时文件
+        if temp_dir and os.path.exists(temp_dir):
+            try:
+                shutil.rmtree(temp_dir)
+            except Exception as cleanup_error:
+                logger.error(f"清理临时目录失败: {cleanup_error}")
+        if input_path and os.path.exists(input_path):
+            try:
+                os.unlink(input_path)
+            except Exception as cleanup_error:
+                logger.error(f"清理输入文件失败: {cleanup_error}")
+        return jsonify({"error": f"处理失败: {str(e)}"}), 500
+
+    finally:
+        # 确保临时文件被清理
+        if 'output_path' in locals() and output_path and os.path.exists(output_path):
+            try:
+                os.unlink(output_path)
+                logger.info("已清理输出文件")
+            except Exception as e:
+                logger.error(f"清理输出文件失败: {e}")
+
+@app.route('/insert-watermark', methods=['POST'])
+def insert_watermark_to_excel_api():
+    """
+    在Excel中插入水印（文字或图片）
+    请求参数：
+    - file: Excel文件
+    - watermark_type: 'text' 或 'image'
+    - text: 水印文字（当type='text'时）
+    - font_size: 字体大小
+    - color: 文字颜色
+    - opacity: 透明度
+    - rotation: 旋转角度
+    - image_file: 水印图片文件（当type='image'时）
+    - position: 水印位置（center/repeat/diagonal）
+    - scale: 缩放比例（仅图片水印）
+    """
+    input_path = None
+    output_path = None
+
+    try:
+        logger.info("=== 开始处理Excel水印插入请求 ===")
+
+        # 验证请求
+        if 'file' not in request.files:
+            return jsonify({"error": "未提供Excel文件"}), 400
+
+        excel_file = request.files['file']
+        if excel_file.filename == '':
+            return jsonify({"error": "未选择Excel文件"}), 400
+
+        # 获取水印类型
+        watermark_type = request.form.get('watermark_type', 'text')
+        logger.info(f"水印类型: {watermark_type}")
+
+        # 检查文件类型
+        file_ext = excel_file.filename.lower()
+        if not file_ext.endswith(('.xlsx', '.xls', '.xlsm')):
+            logger.warning(f"不支持的文件类型: {excel_file.filename}")
+            return jsonify({"error": "只支持Excel文件格式 (.xlsx, .xls, .xlsm)"}), 400
+
+        # 保存Excel文件到临时路径
+        input_path = tempfile.mktemp(suffix='.xlsx')
+        excel_file.save(input_path)
+        logger.info(f"文件已保存到临时路径: {input_path}")
+
+        # 加载工作簿
+        wb = openpyxl.load_workbook(input_path)
+        logger.info(f"成功加载工作簿，包含 {len(wb.sheetnames)} 个工作表")
+
+        # 根据水印类型生成水印图片
+        watermark_img_data = None
+
+        if watermark_type == 'text':
+            # 文字水印
+            text = request.form.get('text', 'CONFIDENTIAL')
+            font_size = int(request.form.get('font_size', 36))
+            color = request.form.get('color', '#888888')
+            opacity = float(request.form.get('opacity', 0.5))
+            rotation = int(request.form.get('rotation', 45))
+
+            logger.info(f"文字水印参数 - 文字: {text}, 字体: {font_size}px, 颜色: {color}, 透明度: {opacity}, 旋转: {rotation}°")
+
+            watermark_img_data = text_to_watermark_image(
+                text=text,
+                font_size=font_size,
+                color=color,
+                opacity=opacity,
+                rotation=rotation
+            )
+
+        else:
+            # 图片水印
+            if 'image_file' not in request.files:
+                return jsonify({"error": "未提供水印图片"}), 400
+
+            image_file = request.files['image_file']
+            watermark_img_data = image_file.read()
+
+            # 处理图片参数
+            opacity = float(request.form.get('opacity', 0.5))
+            scale = float(request.form.get('scale', 1.0))
+
+            logger.info(f"图片水印参数 - 透明度: {opacity}, 缩放: {scale}")
+
+        # 插入水印
+        position = request.form.get('position', 'diagonal')
+        logger.info(f"水印位置模式: {position}")
+
+        wb = insert_watermark_to_excel(
+            workbook=wb,
+            watermark_img_data=watermark_img_data,
+            position=position,
+            opacity=opacity if watermark_type == 'text' else float(request.form.get('opacity', 0.5)),
+            scale=scale if watermark_type == 'image' else 1.0
+        )
+
+        # 保存处理后的文件
+        output_path = tempfile.mktemp(suffix='.xlsx')
+        wb.save(output_path)
+        logger.info(f"处理后的文件已保存到: {output_path}")
+
+        logger.info("=== Excel水印插入完成 ===")
+
+        # 返回文件
+        return send_file(
+            output_path,
+            as_attachment=True,
+            download_name=f"watermarked_{excel_file.filename}",
+            mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        )
+
+    except Exception as e:
+        logger.error(f"处理失败: {str(e)}", exc_info=True)
+        return jsonify({"error": f"处理失败: {str(e)}"}), 500
+
+    finally:
+        # 清理临时文件
+        if input_path and os.path.exists(input_path):
+            try:
+                os.unlink(input_path)
+                logger.info("已清理输入文件")
+            except:
+                pass
+        if output_path and os.path.exists(output_path):
+            try:
+                os.unlink(output_path)
+                logger.info("已清理输出文件")
+            except:
+                pass
+
+@app.route('/health', methods=['GET'])
+def health_check():
+    """健康检查接口"""
+    return jsonify({"status": "healthy", "service": "Excel水印服务"}), 200
+
+@app.route('/convert-to-word', methods=['POST', 'OPTIONS'])
+def convert_excel_to_word_pandas():
+    """使用 pandas + python-docx 将 Excel 转为 Word"""
+    logger.info("收到 Excel 转 Word 请求（pandas 方案）")
+    
+    if request.method == 'OPTIONS':
+        return jsonify({"status": "ok"}), 200
+    
+    input_path = None
+    output_path = None
+    
+    try:
+        # 验证请求
+        if 'file' not in request.files:
+            logger.warning("请求中没有文件部分")
+            return jsonify({"error": "未提供文件"}), 400
+        
+        file = request.files['file']
+        if file.filename == '':
+            logger.warning("没有选择文件")
+            return jsonify({"error": "未选择文件"}), 400
+        
+        # 记录请求信息
+        logger.info(f"处理文件: {file.filename}")
+        
+        # 允许 .xlsx 和 .xls
+        if not file.filename.lower().endswith(('.xlsx', '.xls')):
+            logger.warning(f"不支持的文件类型: {file.filename}")
+            return jsonify({"error": "仅支持 .xlsx 或 .xls 格式"}), 400
+        
+        # 保存上传文件到临时路径
+        input_path = tempfile.mktemp(suffix=os.path.splitext(file.filename)[1])
+        file.save(input_path)
+        logger.info(f"文件已保存到: {input_path}")
+        
+        # 使用 pandas 读取所有工作表
+        sheet_dict = pd.read_excel(input_path, sheet_name=None, dtype=str)
+        logger.info(f"读取到 {len(sheet_dict)} 个工作表: {list(sheet_dict.keys())}")
+        
+        # 创建 Word 文档
+        doc = Document()
+        
+        for sheet_name, df in sheet_dict.items():
+            # 添加工作表标题
+            doc.add_heading(sheet_name, level=1)
+            
+            if df.empty:
+                logger.warning(f"工作表 '{sheet_name}' 为空")
+                doc.add_paragraph("(该工作表为空)")
+                continue
+            
+            # 填充缺失值为空字符串（避免 NaN）
+            df = df.fillna("")
+            
+            # 创建表格
+            table = doc.add_table(rows=df.shape[0] + 1, cols=df.shape[1])
+            table.style = 'Table Grid'
+            
+            # 写入表头
+            for j, column in enumerate(df.columns):
+                table.cell(0, j).text = str(column)
+                # 表头加粗
+                for paragraph in table.cell(0, j).paragraphs:
+                    for run in paragraph.runs:
+                        run.font.bold = True
+            
+            # 写入数据行
+            for i, (_, row) in enumerate(df.iterrows()):
+                for j, value in enumerate(row):
+                    table.cell(i + 1, j).text = str(value) if value is not None else ""
+            
+            # 非最后一张表加分页
+            if sheet_name != list(sheet_dict.keys())[-1]:
+                doc.add_page_break()
+            
+            logger.info(f"已处理工作表 '{sheet_name}': {df.shape[0]} 行, {df.shape[1]} 列")
+        
+        # 保存到临时 Word 文件
+        output_path = tempfile.mktemp(suffix='.docx')
+        doc.save(output_path)
+        logger.info(f"Word文档已保存到: {output_path}")
+        
+        # 清理临时文件
+        if input_path and os.path.exists(input_path):
+            os.unlink(input_path)
+        
+        # 返回文件
+        return send_file(
+            output_path,
+            as_attachment=True,
+            download_name=f"{os.path.splitext(file.filename)[0]}_converted.docx",
+            mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        )
+        
+    except Exception as e:
+        logger.exception(f"转换Excel到Word时出错: {str(e)}")
+        return jsonify({
+            "error": f"转换失败: {str(e)}",
+            "details": "服务器内部错误，请检查日志"
+        }), 500
+    
+    finally:
+        # 确保临时文件被清理
+        if input_path and os.path.exists(input_path):
+            try:
+                os.unlink(input_path)
+                logger.info("清理输入文件成功")
+            except Exception as e:
+                logger.error(f"清理输入文件失败: {e}")
+        
+        if output_path and os.path.exists(output_path):
+            try:
+                os.unlink(output_path)
+                logger.info("清理输出文件成功")
+            except Exception as e:
+                logger.error(f"清理输出文件失败: {e}")
+
+@app.route('/info', methods=['GET'])
+def service_info():
+    """服务信息接口"""
+    return jsonify({
+        "service": "Excel图片水印服务",
+        "version": "1.0.0",
+        "supported_formats": [".xlsx", ".xls"],
+        "watermark_positions": ["center", "corner", "diagonal"],
+        "max_file_size": "100MB"
+    }), 200
+
+if __name__ == '__main__':
+    print("启动Excel图片水印服务...")
+    print("服务地址: http://localhost:8765")
+    print("API接口: http://localhost:8765/add-watermark")
+    print("健康检查: http://localhost:8765/health")
+    
+    app.run(host='0.0.0.0', port=8765, debug=True)
